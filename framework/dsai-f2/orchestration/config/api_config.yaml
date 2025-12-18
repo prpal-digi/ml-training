@@ -1,0 +1,65 @@
+agents:
+  topic_model: "http://127.0.0.1:8007/classify_topic?label_type=candidate_labels"
+  sentiment: "http://127.0.0.1:8005/analyze_sentiment"
+  ner: "http://127.0.0.1:8008/extract_entities"
+  rag: "http://127.0.0.1:8000/rag"            # RAG service
+  api: "http://127.0.0.1:8000/api"   # business API for order status, billing, etc.
+  custom_model: "http://127.0.0.1:8000/custom"   # prediction/forecast model
+
+# Short routing skeleton (you can expand)
+# routing:
+#   order_status:
+#     labels: ["order status"]
+#     agents: ["api"]        # default for order status
+#   general_inquiry:
+#     labels: ["general inquiry"]
+#     agents: ["rag"]
+#   product_complaint:
+#     labels: ["product complaint"]
+#     agents: ["rag", "api"]
+#   billing_issue:
+#     labels: ["billing issue", "refund"]
+#     agents: ["rag", "api"]
+#   technical_support:
+#     labels: ["technical support"]
+#     agents: ["rag"]
+#   account_information:
+#     labels: ["account information"]
+#     agents: ["rag"]
+#   prediction_forecast:
+#     labels: ["forecast", "predict"]
+#     agents: ["custom_model"]
+
+behavior:
+  concurrent_calls: true
+  single_intent_mode: false
+
+output:
+  topic: "output.text"
+
+# agents:
+#   rag: "http://localhost:8000/rag"
+#   api: "http://localhost:8000/api"
+#   custom: "http://localhost:8000/custom"
+
+routing:
+  order status:
+    route: ["api"]
+
+  billing issue:
+    route: ["api",rag]
+
+  technical support:
+    route: ["rag"]
+
+  account information:
+    route: ["rag"]
+
+  product complaint:
+    route: ["rag", "api"]
+
+  general inquiry:
+    route: ["rag"]
+
+  prediction_forecast:
+    route: ["custom"]

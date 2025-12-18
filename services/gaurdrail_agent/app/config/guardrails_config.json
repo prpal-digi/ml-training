@@ -1,0 +1,16 @@
+{
+  "enabled_services": {
+    "presidio": true,
+    "openai_moderation": true,
+    "gemini_safety": true
+  },
+  "service_order": [
+    "presidio",
+    "openai_moderation",
+    "gemini_safety"
+  ],
+  "nemoguardrails": {
+    "yaml_content": null,
+    "colang_content": null
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "provider": "gemini",
+  "providers": {
+    "huggingface": {
+      "adapter": "app.llm.huggingface_adapter.HuggingFaceAdapter",
+      "model_name": "facebook/bart-large-mnli",
+      "model_url": "https://router.huggingface.co/hf-inference/models/",
+      "api_key": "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"
+    },
+    "openai": {
+      "adapter": "app.llm.openai_adapter.OpenAIAdapter",
+      "api_key": ""
+    },
+    "gemini": {
+      "adapter": "app.llm.gemini_adapter.GeminiAdapter",
+      "model_name": "gemini-pro",
+      "model_url": "https://generativelanguage.googleapis.com/v1beta/models/",
+      "api_key": "YOUR_GEMINI_KEY_HERE",
+      "timeout": 20
+    },
+    "claude": {
+      "adapter": "app.llm.claude_adapter.ClaudeAdapter",
+      "api_key": ""
+    }
+  }
+}

@@ -1,0 +1,4 @@
+{
+  "detect_anomaly_path": "/detect_anomaly",
+  "anomaly_threshold": 0.95
+}

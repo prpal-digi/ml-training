@@ -1,0 +1,28 @@
+{
+  "provider": "gemini",
+
+  "huggingface": {
+    "model_name": "dslim/bert-base-NER",
+    "model_url": "https://router.huggingface.co/hf-inference/models/"
+  },
+  "gemini": {
+    "model_name": "google/bert-base-multilingual-cased",
+    "extract_entities_path": "/extract_entities",
+    "api_key":"AIzaSyDL1E-nfSeOHDsjwDxiQ5pU4Xc7j1cxv-Y"
+  },
+  "openai": {
+    "model_name": "gpt-4.1",
+    "expected_entity_types": []
+  },
+
+  "extract_entities_path": "/extract_entities",
+
+  "expected_entity_types": [
+    "PERSON",
+    "ORG",
+    "LOC",
+    "DATE",
+    "PRODUCT_ID",
+    "ORDER_ID"
+  ]
+}
