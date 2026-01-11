@@ -1,6 +1,6 @@
 import requests
 from fastapi import HTTPException
-from app.llm.factory.base import LLMAdapter
+from services.ner_agent.app.llm.factory.LLMAdapter import LLMAdapter
 
 class HuggingFaceAdapter(LLMAdapter):
 

@@ -1,6 +1,6 @@
 # from anthropic import Anthropic
 import json
-from app.llm.factory.base import LLMAdapter
+from services.ner_agent.app.llm.factory.LLMAdapter import LLMAdapter
 
 class ClaudeAdapter(LLMAdapter):
 

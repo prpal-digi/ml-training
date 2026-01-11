@@ -1,6 +1,7 @@
 # llm/openai_adapter.py
 from typing import List, Dict, Any
 import os
+from wsgiref import headers
 import requests
 import json
 from app.llm.factory.LLMAdapter import LLMAdapter
@@ -53,3 +54,18 @@ class OpenAIAdapter(LLMAdapter):
                 except Exception:
                     pass
             return {"raw": content}
+    
+    async def generate(self, prompt: str) -> str:
+        """Generate text using OpenAI API"""
+        payload = {
+        "model": self.model_version,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.0,
+        "max_tokens": 500
+    }
+        headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
+        r = requests.post(OPENAI_CHAT_URL, headers=headers, json=payload, timeout=self.timeout)
+        r.raise_for_status()
+        j = r.json()
+
+        return j["choices"][0]["message"]["content"]

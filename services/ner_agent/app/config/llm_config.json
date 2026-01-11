@@ -1,0 +1,29 @@
+{
+  "provider": "gemini",
+  "providers": {
+    "huggingface": {
+      "adapter": "app.llm.huggingface_adapter.HuggingFaceAdapter",
+      "model_name": "dslim/bert-base-NER",
+      "model_url": "https://router.huggingface.co/hf-inference/models/",
+      "api_key": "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",
+      
+      "timeout": 15
+    },
+    "openai": {
+      "adapter": "app.llm.openai_adapter.OpenAIAdapter",
+      "model_name": "gpt-4o-mini",
+      "api_key": ""
+    },
+    "gemini": {
+      "adapter": "app.llm.gemini_adapter.GeminiAdapter",
+      "model_name": "gemini-2.5-flash",
+      "extract_entities_path": "/extract_entities",
+      "api_key":"AIzaSyAvN09q0XeQpXenHQABc1FJYybkXYmp7ts"
+    },
+    "claude": {
+      "adapter": "app.llm.claude_adapter.ClaudeAdapter",
+      "model_name": "claude-sonnet-4-20250514",
+      "api_key": ""
+    }
+  }
+}

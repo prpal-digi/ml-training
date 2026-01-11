@@ -1,7 +1,18 @@
+import sys
+from pathlib import Path
+
+# Add project root to Python path
+project_root = Path(__file__).parent.parent.parent
+sys.path.insert(0, str(project_root))
+
+import os
+import sys
+from pathlib import Path
+
+from pyflink.common import Configuration
 import json, asyncio
 from aiohttp import ClientSession
-from router.orchestration_router import OrchestrationRouter
-
+from framework.dsai_f2.orchestration.router.orchestration_router import OrchestrationRouter
 from pyflink.datastream import StreamExecutionEnvironment
 from pyflink.datastream.connectors.kafka import KafkaSource, KafkaOffsetsInitializer
 from pyflink.datastream.connectors.kafka import KafkaSink, KafkaRecordSerializationSchema
@@ -9,12 +20,19 @@ from pyflink.common.serialization import SimpleStringSchema
 from pyflink.common.watermark_strategy import WatermarkStrategy
 from pyflink.common.typeinfo import Types
 from model.flink_event import FlinkEvent
-
 import yaml
+import os   
+import logging
+logging.basicConfig(level=logging.DEBUG)
+
+import os
+os.environ['FLINK_HOME'] = 'D:\\flink-2.1.0' 
 
 KAFKA_BOOTSTRAP = "localhost:9092"
 INPUT_TOPIC = "input.text"
 OUTPUT_TOPIC = "output.text"
+
+
 
 with open("config/api_config.yaml", "r") as f:
 
@@ -99,7 +117,7 @@ async def process_message_async(raw_msg: str) -> str:
 
             tasks = [
                 call_agent(session, AGENT_ENDPOINTS["topic_model"], payload.model_dump(), "topic_model"),
-                call_agent(session, AGENT_ENDPOINTS["sentiment"],   payload.model_dump(), "sentiment"),
+                # call_agent(session, AGENT_ENDPOINTS["sentiment"],   payload.model_dump(), "sentiment"),
                 call_agent(session, AGENT_ENDPOINTS["ner"],         payload.model_dump(), "ner")
             ]
 
@@ -176,6 +194,9 @@ def route_message(raw_msg: str) -> str:
 # FLINK JOB
 # ----------------------------------------------------------
 def run_flink_job():
+    config  = Configuration()
+    # config.set_string("rest.port", "8081")
+    # os.environ['PYFLINK_PYTHON'] = r"D:\dsai-fusion\pipelines\flink_router_job\.venv\Scripts\python.exe"
     env = StreamExecutionEnvironment.get_execution_environment()
     env.set_parallelism(1)
 

@@ -1,6 +1,7 @@
 # llm/claude_adapter.py
 from typing import List, Dict, Any
 import os
+from click import prompt
 import requests
 import json
 from app.llm.factory.LLMAdapter import LLMAdapter
@@ -39,3 +40,13 @@ class ClaudeAdapter(LLMAdapter):
                 except Exception:
                     pass
             return {"raw": content}
+    
+    async def generate(self, prompt: str) -> str:
+        """Generate text using Claude API"""
+        url = (self.base_url.rstrip("/") + "/" + self.model_version) if self.base_url else self.base_url
+        headers = {"Authorization": f"Bearer {self.api_key}", "Content-Type": "application/json"}
+        payload = {"prompt": prompt, "max_tokens": 1000}
+        r = requests.post(url, headers=headers, json=payload, timeout=self.timeout)
+        r.raise_for_status()
+        j = r.json()
+        return j.get("completion") or j.get("text") or str(j)

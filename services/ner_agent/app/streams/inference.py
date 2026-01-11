@@ -70,8 +70,18 @@
 
 from app.llm.factory.LLMFactory import LLMFactory
 
-def run_ner_inference(text, config):
-    adapter = LLMFactory.get_llm_client(config)
-    return adapter.predict(text)
+async def run_ner_inference(text: str) -> dict:
+    """
+    Run NER inference using the configured LLM adapter.
+    
+    Args:
+        text: Input text to extract entities from
+        
+    Returns:
+        dict: Extracted entities
+    """
+    adapter = LLMFactory.get_llm_client()
+    # The predict method only takes text as parameter
+    return await adapter.predict(text)
 
 

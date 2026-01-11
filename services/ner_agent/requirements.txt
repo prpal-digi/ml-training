@@ -1,5 +1,7 @@
 fastapi
 uvicorn
 pydantic
+pydantic-core
 requests
 python-dotenv
+google-genai

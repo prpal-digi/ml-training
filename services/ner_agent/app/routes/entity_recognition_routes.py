@@ -1,17 +1,13 @@
 from fastapi import APIRouter
 from app.model.models import FlinkEvent, EntityDetail, EntityOutput
-from app.agents.inference import run_ner_inference
+from app.streams.inference import run_ner_inference
 import json # Kept for potential future use, but not needed for loads here
 
 router = APIRouter(tags=["Named Entity Recognition"])
 from app.config.config import NER_MODEL_CONFIG
 from app.model.models import NERModelConfig
 
-config = NER_MODEL_CONFIG
-
-provider_cfg = getattr(config, config.provider)
-
-path = provider_cfg.extract_entities_path
+path = "/extract_entities"
 
 
 @router.post(path, response_model=EntityOutput)
@@ -22,7 +18,7 @@ async def extract_entities_endpoint(entity_input: FlinkEvent):
     # The run_ner_inference function now returns a Python dictionary (dict)
     # The dictionary keys are entity types (e.g., 'PERSON', 'ORG')
     # The dictionary values are lists of strings (e.g., ['John Doe', 'Jane Smith'])
-    raw_ner_data = run_ner_inference(entity_input.raw_query,NER_MODEL_CONFIG)
+    raw_ner_data = await run_ner_inference(entity_input.raw_query)
 
     # 💥 FIX: Removed the redundant json.loads(raw_json) call
     # ner_data = json.loads(raw_json)  <-- THIS WAS THE CAUSE OF THE TypeError
@@ -56,7 +52,6 @@ async def extract_entities_endpoint(entity_input: FlinkEvent):
         correlation_id=entity_input.correlation_id,
         extracted_entities=extracted_entities,
         metadata={
-           "model_used": provider_cfg.model_name,
             "entity_count": len(extracted_entities)
         }
     )

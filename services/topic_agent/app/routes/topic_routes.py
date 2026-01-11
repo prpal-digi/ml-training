@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException, Query
 from app.model.models import QueryInput, TopicModelOutput, FlinkEvent
-from app.agents.inference import run_zero_shot_classification
+from app.streams.inference import run_zero_shot_classification
 from app.config.config import MODEL_CONFIG
 
 router = APIRouter()
