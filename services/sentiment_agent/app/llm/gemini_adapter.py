@@ -1,5 +1,5 @@
 import json
-from app.llm.factory.base import LLMAdapter
+from services.sentiment_agent.app.llm.factory.LLMAdapter import LLMAdapter
 
 class GeminiAdapter(LLMAdapter):
 

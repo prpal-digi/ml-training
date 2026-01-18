@@ -1,14 +1,16 @@
 import requests
 from fastapi import HTTPException
-from app.llm.factory.base import LLMAdapter
+from app.llm.factory.LLMAdapter import LLMAdapter
 
 class HuggingFaceAdapter(LLMAdapter):
 
     async def analyze_sentiment(self, text: str):
-        model_conf = self.config["huggingface"]
-        api_key = model_conf["api_key"]
+        print("Using HuggingFaceAdapter for sentiment analysis")
+        print(f"Text: {text}")
+        print(f"Config: {self.config}")
+        api_key = self.config["api_key"]
 
-        url = f"{model_conf['model_url']}{model_conf['model_name']}"
+        url = f"{self.config['model_url']}{self.config['model_name']}"
         headers = {"Authorization": f"Bearer {api_key}"}
         payload = {"inputs": text}
 

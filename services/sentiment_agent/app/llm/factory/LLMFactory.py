@@ -1,20 +1,16 @@
-from app.llm.openai_adapter import OpenAIAdapter
-from app.llm.gemini_adapter import GeminiAdapter
-from app.llm.claude_adapter import ClaudeAdapter
-from app.llm.huggingface_adapter import HuggingFaceAdapter
+from app.config.llm_loader import LLM_RESOLVED_CONFIG
+from app.utils.dynamic_import import import_class
 
 class LLMFactory:
 
-    registry = {
-        "openai": OpenAIAdapter,
-        "gemini": GeminiAdapter,
-        "claude": ClaudeAdapter,
-        "huggingface": HuggingFaceAdapter
-    }
-
     @staticmethod
-    def get_llm_client(config: dict):
-        provider = config["provider"]
-        if provider not in LLMFactory.registry:
-            raise ValueError(f"Unsupported LLM provider: {provider}")
-        return LLMFactory.registry[provider](config)
+    def get_llm_client():
+        provider = LLM_RESOLVED_CONFIG["provider"]
+
+        # This is already a dict containing adapter, model_name, model_url, api_key
+        provider_cfg = LLM_RESOLVED_CONFIG["provider_settings"]
+
+        adapter_path = provider_cfg["adapter"]
+        AdapterClass = import_class(adapter_path)
+
+        return AdapterClass(provider_cfg)

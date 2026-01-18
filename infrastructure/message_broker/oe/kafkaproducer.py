@@ -79,6 +79,25 @@ async def send_to_kafka(event: flink_object.FlinkEvent):
 
     return response if response else {"error": "No response from Flink"}
 
+@app.get("/health")
+async def health_check():
+    """Health check endpoint"""
+    try:
+        admin = KafkaAdminClient(bootstrap_servers=KAFKA_BOOTSTRAP)
+        topics = admin.list_topics()
+        admin.close()
+        return {
+            "status": "healthy",
+            "kafka_connected": True,
+            "kafka_bootstrap": KAFKA_BOOTSTRAP,
+            "available_topics": len(topics)
+        }
+    except Exception as e:
+        return {
+            "status": "unhealthy",
+            "kafka_connected": False,
+            "error": str(e)
+        }
 
 if __name__ == "__main__":
     import uvicorn

@@ -1,0 +1,85 @@
+networks:
+  framework-network:
+    driver: bridge
+
+services:
+  # ============================================================================
+  # NER SERVICE
+  # ============================================================================
+  ner_agent:
+    build:
+      context: ./ner_agent
+      dockerfile: Dockerfile
+    container_name: ner_agent
+    ports:
+      - "8004:8004"
+    environment:
+      PYTHONUNBUFFERED: 1
+    networks:
+      - framework-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ============================================================================
+  # TOPIC MODEL SERVICE
+  # ============================================================================
+  topic_agent:
+    build:
+      context: ./topic_agent
+      dockerfile: Dockerfile
+    container_name: topic_agent
+    ports:
+      - "8005:8005"
+    environment:
+      PYTHONUNBUFFERED: 1
+    networks:
+      - framework-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8005/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # ============================================================================
+  # SENTIMENT MODEL SERVICE
+  # ============================================================================
+  sentiment_agent:
+    build:
+      context: ./sentiment_agent
+      dockerfile: Dockerfile
+    container_name: sentiment_agent
+    ports:
+      - "8006:8006"
+    environment:
+      PYTHONUNBUFFERED: 1
+    networks:
+      - framework-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8006/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+  
+  anamoly_detection_agent:
+    build:
+      context: ./anamoly_detection_agent
+      dockerfile: Dockerfile
+    container_name: anamoly_detection_agent
+    ports:
+      - "8007:8007"
+    environment:
+      PYTHONUNBUFFERED: 1
+    networks:
+      - framework-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8007/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
