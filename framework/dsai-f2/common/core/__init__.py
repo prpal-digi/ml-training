@@ -7,6 +7,7 @@ from core.base_plugin import IBaseComponent
 from core.engine_factory import EngineFactory
 from core.pipeline_manager import PipelineChainBuilder
 from core.job_context import JobContext, JobType, SourceType
+from core.connection_factory import ConnectionFactory
 
 __all__ = [
     'IDataEngine',
@@ -16,5 +17,6 @@ __all__ = [
     'PipelineChainBuilder',
     'JobContext',
     'JobType',
-    'SourceType'
+    'SourceType',
+    'ConnectionFactory'
 ]
