@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+mysql-connector-python
+boto3
+azure-identity
+azure-storage-blob
+google-cloud-storage
+python-multipart
+kafka-python
+pydantic
+pyyaml
+requests
+kafka-clients=3.7.2
+kafka-connectors=4.0.1 ~ 2.0

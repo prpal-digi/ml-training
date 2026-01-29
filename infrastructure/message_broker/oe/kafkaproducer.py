@@ -4,9 +4,9 @@ import asyncio
 from fastapi import FastAPI
 from kafka import KafkaProducer, KafkaConsumer
 from concurrent.futures import ThreadPoolExecutor
-from model.request_model import RequestModel
+from request_model import RequestModel
 from datetime import datetime
-import model.flink_object as flink_object
+import flink_object as flink_object
 KAFKA_BOOTSTRAP = "localhost:9092"
 INPUT_TOPIC = "input.text"
 OUTPUT_TOPIC = "output.text"
