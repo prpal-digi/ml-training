@@ -1,0 +1,20 @@
+{
+  "provider": "gemini",
+  "provider_settings": {
+    "huggingface": {
+      "model_url": "https://api-inference.huggingface.co/models/",
+      "api_key_env": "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",
+        "model_name": "facebook/bart-large-mnli"
+
+    },
+    "openai": {
+      "model_name": "gpt-4o-mini",
+      "api_key_env": "OPENAI_API_KEY"
+    },
+    "gemini": {
+      "model_name": "gemini-2.5-flash",
+      "api_key_env": "AIzaSyCVxBcV6PvlRTX2uVMr65Is7jd-fsAiowk",
+      "api_url": "https://generativelanguage.googleapis.com/v1/models"
+    }
+  }
+}
