@@ -284,13 +284,13 @@ http://localhost:8000/docs
 > Replace these placeholders with your exported diagrams.
 
 * **RAG Service – Class Diagram**
-![Image](/services/rag_agent/document/image/RAG_Framework_Class_Diagram.drawio.png)
+![Image](/framework/dsai-f2/services/rag_agent/document/image/RAG_Framework_Class_Diagram.drawio.png)
 
 * **RAG Service – Component Diagram**
-![Image](/services/rag_agent/document/image/RAG_Framework_flow_diagram.drawio.png)
+![Image](/framework/dsai-f2/services/rag_agent/document/image/RAG_Framework_flow_diagram.drawio.png)
 
 * **RAG Service – Sequence Diagram**
-![Image](/services/rag_agent/document/image/RAG_Framework_Sequence_diagram.drawio.png)
+![Image](/framework/dsai-f2//services/rag_agent/document/image/RAG_Framework_Sequence_diagram.drawio.png)
 
 ---
 
