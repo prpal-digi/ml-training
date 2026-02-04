@@ -1,0 +1,11 @@
+llm:
+  provider: openai
+
+  openai:
+    model: gpt-4o-mini
+    temperature: 0.2
+    max_tokens: 512
+
+rerank:
+  enabled: true
+  top_k: 5
