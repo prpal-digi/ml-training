@@ -1,0 +1,15 @@
+{
+  "database": {
+    "type": "mysql",
+    "host": "localhost",
+    "port": 3306,
+    "name": "fusion",
+    "username": "root",
+    "password": "root",
+    "connect_timeout": 10
+  },
+  "defaults": {
+    "access_level": "internal"
+  },
+  "environment": "DEV"
+}
