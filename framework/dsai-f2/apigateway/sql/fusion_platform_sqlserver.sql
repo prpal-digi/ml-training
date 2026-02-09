@@ -26,7 +26,7 @@ CREATE TABLE users (
     status NVARCHAR(50),
     last_login DATETIME2,
     created_at DATETIME2 DEFAULT SYSUTCDATETIME(),
-    updated_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+    updated_at DATETIME2 DEFAULT SYSUTCDATETIME()
 );
 
 ----------------------------------------------------------
