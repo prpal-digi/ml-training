@@ -18,13 +18,11 @@ class JDBCConnection(IConnection):
         self.password = config["password"]
         self.driver = config.get("driver")
 
-    def connect(self, spark=None) -> Dict[str, str]:
+    def connect(self) -> Dict[str, str]:
         """
         Returns Spark JDBC options.
         Spark session is NOT created here.
         """
-        if spark is None:
-            raise ValueError("Spark session is required for JDBCConnection")
 
         try:
             self.status = ConnectionStatus.CONNECTING

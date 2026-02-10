@@ -11,9 +11,10 @@ class IBaseComponent(ABC):
     """
     
     @abstractmethod
-    def execute(self, data: Any, context: JobContext) -> Any:
+    def run(self, context: JobContext) -> JobContext:
         """
         Transform data with full job context.
+        Returns the new context with updated data.
         """
         pass
     

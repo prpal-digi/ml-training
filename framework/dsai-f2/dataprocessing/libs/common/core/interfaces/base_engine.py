@@ -6,7 +6,7 @@ from typing import Any, Dict, List
 
 class IDataEngine(ABC):
     """
-    Contract for all compute engines.
+    Contract for all compute engines. spark, ray, 
     Defines essential operations: initialize, read, write, execute.
     """
     
@@ -16,7 +16,21 @@ class IDataEngine(ABC):
         Start the engine and establish connections.
         """
         pass
-    
+
+    @abstractmethod
+    def stop(self) -> None:
+        """
+        Clean shutdown of engine resources.
+        """
+        pass
+
+    @abstractmethod
+    def request_resources(self, config: Dict[str, Any]) -> None:
+        """
+        Dynamic Resource Scaling hook.
+        """
+        pass
+
     @abstractmethod
     def read(self, source_type: str, source_config: Dict[str, Any]) -> Any:
         """
@@ -33,15 +47,9 @@ class IDataEngine(ABC):
         pass
     
     @abstractmethod
-    def execute_query(self, query: str) -> Any:
+    def execute_sql(self, query: str) -> Any:
         """
-        Execute a query (SQL or other language).
-        """
-        pass
-    
-    @abstractmethod
-    def stop(self) -> None:
-        """
-        Clean shutdown of engine resources.
+        Execute a SQL query.
         """
         pass
+

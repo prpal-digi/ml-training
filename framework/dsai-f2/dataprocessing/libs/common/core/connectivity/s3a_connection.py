@@ -18,29 +18,27 @@ class S3AConnection(IConnection):
         self.secret_key = config["secret_key"]
         self.path_style = config.get("path_style_access", True)
 
-    def connect(self, spark) -> None:
+    def connect(self) -> Dict[str, str]:
         """
-        Configures Spark Hadoop settings for S3A.
+        Returns Hadoop configuration for S3A.
         """
-        if spark is None:
-            raise ValueError("Spark session required for S3AConnection")
-
         try:
             self.status = ConnectionStatus.CONNECTING
-
-            hadoop_conf = spark.sparkContext._jsc.hadoopConfiguration()
-
-            hadoop_conf.set("fs.s3a.endpoint", self.endpoint)
-            hadoop_conf.set("fs.s3a.access.key", self.access_key)
-            hadoop_conf.set("fs.s3a.secret.key", self.secret_key)
-            hadoop_conf.set("fs.s3a.path.style.access", str(self.path_style).lower())
-            hadoop_conf.set("fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
-
-            self._connection = True
+            
+            hadoop_conf = {
+                "fs.s3a.endpoint": self.endpoint,
+                "fs.s3a.access.key": self.access_key,
+                "fs.s3a.secret.key": self.secret_key,
+                "fs.s3a.path.style.access": str(self.path_style).lower(),
+                "fs.s3a.impl": "org.apache.hadoop.fs.s3a.S3AFileSystem"
+            }
+            
+            self._connection = hadoop_conf
             self.status = ConnectionStatus.CONNECTED
-
-            logger.info("S3A/Ozone connection configured successfully")
-
+            
+            logger.info("S3A/Ozone configuration prepared")
+            return hadoop_conf
+            
         except Exception as e:
             self.status = ConnectionStatus.ERROR
             logger.error(f"S3A configuration failed: {e}")
