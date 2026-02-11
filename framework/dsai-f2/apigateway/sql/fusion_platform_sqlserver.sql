@@ -26,7 +26,7 @@ CREATE TABLE users (
     status NVARCHAR(50),
     last_login DATETIME2,
     created_at DATETIME2 DEFAULT SYSUTCDATETIME(),
-    updated_at DATETIME2 DEFAULT SYSUTCDATETIME()
+    updated_at DATETIME2 DEFAULT SYSUTCDATETIME(),
 );
 
 ----------------------------------------------------------
@@ -123,16 +123,22 @@ CREATE TABLE user_tokens (
         FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
 
+--------------------------------------------------------
+CREATE TABLE user_roles (
+  user_id     BIGINT NOT NULL,
+  role_id     BIGINT NOT NULL,
+  assigned_at DATETIME2 DEFAULT SYSDATETIME(),
+  CONSTRAINT pk_user_roles PRIMARY KEY (user_id, role_id),
+  CONSTRAINT fk_ur_user FOREIGN KEY (user_id) REFERENCES users(user_id),
+  CONSTRAINT fk_ur_role FOREIGN KEY (role_id) REFERENCES roles(role_id)
+);
 ----------------------------------------------------------
 
 CREATE TABLE roles (
     role_id BIGINT IDENTITY(1,1) PRIMARY KEY,
-    user_id BIGINT NOT NULL,
     role_name NVARCHAR(100),
     role_scope NVARCHAR(100),
-    description NVARCHAR(255),
-    CONSTRAINT fk_roles_user
-        FOREIGN KEY (user_id) REFERENCES users(user_id)
+    description NVARCHAR(255)
 );
 
 ----------------------------------------------------------
