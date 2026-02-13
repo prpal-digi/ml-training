@@ -12,7 +12,7 @@ import os
 from core.connectivity.rest_connection import RESTConnection
 from core.connectivity.jdbc_connection import JDBCConnection
 from core.connectivity.s3a_connection import S3AConnection
-from core.connectivity.base_connection import IConnection
+from core.interfaces.base_connector import IBaseConnector
 
 
 class ConnectionFactory:
@@ -32,7 +32,7 @@ class ConnectionFactory:
                 cls._config = yaml.safe_load(f)
 
     @classmethod
-    def create(cls, connection_name: str) -> IConnection:
+    def create(cls, connection_name: str) -> IBaseConnector:
         """
         Create and return a configured connection instance.
         """

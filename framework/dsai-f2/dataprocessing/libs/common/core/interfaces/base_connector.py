@@ -7,18 +7,27 @@ from core.interfaces.job_context import JobContext
 
 class IBaseConnector(ABC):
     """
-    Contract for all external data source connections.
+    Contract for all external data source connections. RESTConnection , JDBCConnection, S3AConnection
     """
     
     @abstractmethod
-    def connect(self) -> Any:
+    def get_connection(self) -> Any:
+        """
+        Establish and return the connection object.
+        """
+        pass
+    
+    @abstractmethod
+    def validate_source(self) -> bool:
+        """
+        Validate if the source is accessible and valid.
+        """
         pass
     
     @abstractmethod
     def read(self, context: JobContext, **kwargs) -> Any:
         """
         Read data from the source.
-        Returns a generic data object suitable for the engine.
         """
         pass
     
@@ -31,8 +40,4 @@ class IBaseConnector(ABC):
     
     @abstractmethod
     def close(self) -> None:
-        pass
-    
-    @abstractmethod
-    def test_connection(self) -> bool:
         pass

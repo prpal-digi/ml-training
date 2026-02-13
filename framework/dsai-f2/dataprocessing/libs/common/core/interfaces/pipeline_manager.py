@@ -43,16 +43,17 @@ class PipelineChainBuilder:
             chain.append(stage_instance)
         return chain
     
-    def execute_chain(self, data: Any, context: JobContext) -> Any:
+    def execute_chain(self, initial_context: JobContext) -> JobContext:
         """
         Execute all stages in sequence.
         """
         chain = self.build_chain()
-        current_data = data
+        context = initial_context
         
         for idx, stage in enumerate(chain):
-            start_time = time.time()
-            current_data = stage.execute(current_data, context)
-            duration = time.time() - start_time
+            # start_time = time.time()
+            # In a real implementation, we would use telemetry handle here
+            context = stage.run(context)
+            # duration = time.time() - start_time
             
-        return current_data
+        return context

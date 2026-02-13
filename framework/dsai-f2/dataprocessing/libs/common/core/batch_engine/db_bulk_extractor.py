@@ -34,8 +34,8 @@ class DBBulkExtractor:
         """
         logger.info(f"[{context.batch_id}] Starting FULL load for {self.table}")
 
-        # JDBCConnection.connect() returns the options dictionary
-        jdbc_options = self.connection.connect(self.spark)
+        # Usage of get_connection() as per IBaseConnector contract
+        jdbc_options = self.connection.get_connection()
 
         options = {
             **jdbc_options,
@@ -64,8 +64,8 @@ class DBBulkExtractor:
             f"from {self.incremental_column} > {last_watermark}"
         )
 
-        # JDBCConnection.connect() returns the options dictionary
-        jdbc_options = self.connection.connect(self.spark)
+        # Usage of get_connection() as per IBaseConnector contract
+        jdbc_options = self.connection.get_connection()
 
         query = f"""
         (SELECT *

@@ -18,10 +18,16 @@ class JobContext:
     domain_id: str
     source_id: str
     
-    job_type: str
-    source_type: str
-    engine_type: str
-    execution_mode: str
+    # Payload and Configuration
+    source_metadata: Dict[str, Any] = field(default_factory=dict)
+    runtime_config: Dict[str, Any] = field(default_factory=dict)
+    data: Any = None  # The moving payload (DataFrame, etc.)
+    telemetry: Any = None # Telemetry handle
+    
+    job_type: str = "batch"
+    source_type: str = "jdbc"
+    engine_type: str = "spark"
+    execution_mode: str = "local"
     
     started_at: datetime = field(default_factory=datetime.utcnow)
     
@@ -45,10 +51,15 @@ class JobContext:
             job_id=str(uuid.uuid4()),
             retry_count=self.retry_count + 1
         )
+        
+    def with_data(self, data: Any) -> 'JobContext':
+        """Return a new context with updated data payload"""
+        return replace(self, data=data)
     
     def get_log_prefix(self) -> str:
         """Standardized log prefix"""
         return f"[{self.job_id}][{self.domain_id}][{self.source_id}]"
+
 class JobType:
     BATCH = "batch"
     STREAMING = "streaming"
