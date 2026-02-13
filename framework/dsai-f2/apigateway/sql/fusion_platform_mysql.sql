@@ -27,7 +27,7 @@ CREATE TABLE users (
     status ENUM('ACTIVE','INACTIVE'),
     last_login TIMESTAMP,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 -- ===============================
@@ -164,14 +164,6 @@ CREATE TABLE user_tokens (
     FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
 
-CREATE TABLE user_roles (
-  user_id   BIGINT NOT NULL,
-  role_id   BIGINT NOT NULL,
-  assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  PRIMARY KEY (user_id, role_id),
-  FOREIGN KEY (user_id) REFERENCES users(user_id),
-  FOREIGN KEY (role_id) REFERENCES roles(role_id)
-);
 -- ===============================
 -- Roles
 -- ===============================
@@ -181,6 +173,15 @@ CREATE TABLE roles (
     role_scope VARCHAR(100),
     description VARCHAR(255)
 );
+CREATE TABLE user_roles (
+  user_id   BIGINT NOT NULL,
+  role_id   BIGINT NOT NULL,
+  assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (user_id, role_id),
+  FOREIGN KEY (user_id) REFERENCES users(user_id),
+  FOREIGN KEY (role_id) REFERENCES roles(role_id)
+);
+
 
 -- ===============================
 -- File Upload Policies

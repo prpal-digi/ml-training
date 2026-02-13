@@ -128,6 +128,15 @@ CREATE TABLE user_tokens (
 );
 
 -- =========================================================
+-- ROLES
+-- =========================================================
+CREATE TABLE roles (
+    role_id BIGSERIAL PRIMARY KEY,
+    role_name VARCHAR(100),
+    role_scope VARCHAR(100),
+    description VARCHAR(255)
+);
+-- =========================================================
 -- USER ROLES
 -- =========================================================
 CREATE TABLE user_roles (
@@ -140,15 +149,7 @@ CREATE TABLE user_roles (
   FOREIGN KEY (role_id) REFERENCES roles(role_id)
 );
 
--- =========================================================
--- ROLES
--- =========================================================
-CREATE TABLE roles (
-    role_id BIGSERIAL PRIMARY KEY,
-    role_name VARCHAR(100),
-    role_scope VARCHAR(100),
-    description VARCHAR(255)
-);
+
 
 -- =========================================================
 -- AI MODELS
