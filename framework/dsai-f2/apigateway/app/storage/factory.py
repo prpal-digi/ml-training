@@ -5,9 +5,9 @@ from app.storage.adapters.gcp import GCSStorageAdapter
 from app.storage.adapters import StorageAdapter
 
 def get_storage_adapter(cfg):
-  
-    if cfg["provider"] == "LOCAL":
-        return LocalStorageAdapter(cfg["base_path"])
+   print(f"Getting storage adapter for provider: {cfg['provider']} with config: {cfg}")
+   if cfg["provider"].upper() in ("LOCAL", "INTERNAL"):
+    return LocalStorageAdapter(cfg["base_path"])
 
     if cfg["provider"] == "AWS":
         return S3StorageAdapter(

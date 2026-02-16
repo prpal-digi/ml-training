@@ -63,6 +63,7 @@ class MySQLDB(BaseDB):
     # This method retrieves storage configuration details for a specific customer and environment from the database.
     # -------------------------------
     def get_storage_provider_config(self, customer_id, environment):
+        print(f"Fetching storage provider config for customer_id={customer_id}, environment={environment}")
         conn = self.get_connection()
         cur = conn.cursor(dictionary=True)
         try:

@@ -14,6 +14,7 @@ class MySQLConnection:
                 pool_name="mysql_pool",
                 pool_size=10,
                 host=cfg["host"],
+                port=cfg["port"],
                 user=cfg["username"],
                 password=cfg["password"],
                 database=cfg["name"],
