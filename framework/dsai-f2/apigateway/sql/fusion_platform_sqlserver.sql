@@ -123,6 +123,14 @@ CREATE TABLE user_tokens (
         FOREIGN KEY (user_id) REFERENCES users(user_id)
 );
 
+----------------------------------------------------------
+
+CREATE TABLE roles (
+    role_id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    role_name NVARCHAR(100),
+    role_scope NVARCHAR(100),
+    description NVARCHAR(255)
+);
 --------------------------------------------------------
 CREATE TABLE user_roles (
   user_id     BIGINT NOT NULL,
@@ -131,14 +139,6 @@ CREATE TABLE user_roles (
   CONSTRAINT pk_user_roles PRIMARY KEY (user_id, role_id),
   CONSTRAINT fk_ur_user FOREIGN KEY (user_id) REFERENCES users(user_id),
   CONSTRAINT fk_ur_role FOREIGN KEY (role_id) REFERENCES roles(role_id)
-);
-----------------------------------------------------------
-
-CREATE TABLE roles (
-    role_id BIGINT IDENTITY(1,1) PRIMARY KEY,
-    role_name NVARCHAR(100),
-    role_scope NVARCHAR(100),
-    description NVARCHAR(255)
 );
 
 ----------------------------------------------------------

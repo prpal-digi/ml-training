@@ -168,33 +168,6 @@ db.user_tokens.createIndex(
   { expireAfterSeconds: 0 }
 );
 
-db.createCollection("user_roles", {
-  validator: {
-    $jsonSchema: {
-      bsonType: "object",
-      required: ["user_id", "role_id"],
-      properties: {
-        user_id: {
-          bsonType: "long",
-          description: "references users._id"
-        },
-        role_id: {
-          bsonType: "long",
-          description: "references roles._id"
-        },
-        assigned_at: {
-          bsonType: "date",
-          description: "assignment timestamp"
-        }
-      }
-    }
-  }
-});
-
-db.user_roles.createIndex(
-  { user_id: 1, role_id: 1 },
-  { unique: true }
-)
 db.createCollection("roles", {
   validator: {
     $jsonSchema: {
@@ -224,6 +197,35 @@ db.roles.createIndex(
   { role_name: 1, role_scope: 1 },
   { unique: true }
 )
+
+db.createCollection("user_roles", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["user_id", "role_id"],
+      properties: {
+        user_id: {
+          bsonType: "long",
+          description: "references users._id"
+        },
+        role_id: {
+          bsonType: "long",
+          description: "references roles._id"
+        },
+        assigned_at: {
+          bsonType: "date",
+          description: "assignment timestamp"
+        }
+      }
+    }
+  }
+});
+
+db.user_roles.createIndex(
+  { user_id: 1, role_id: 1 },
+  { unique: true }
+)
+
 /* =========================================================
    AI MODELS
 ========================================================= */
