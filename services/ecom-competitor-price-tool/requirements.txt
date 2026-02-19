@@ -1,5 +1,0 @@
-sqlalchemy
-pymysql
-python-dotenv
-pandas
-cryptography

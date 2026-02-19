@@ -1,6 +1,0 @@
-pandas
-sqlalchemy
-pymysql
-python-dotenv
-fastapi
-uvicorn
