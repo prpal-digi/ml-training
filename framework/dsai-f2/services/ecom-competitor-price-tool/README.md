@@ -418,9 +418,12 @@ http://localhost:8501
 
 # 🏁 Summary
 
-This platform provides:
-✔ Complete price intelligence
-✔ Executive BI insights
-✔ Revenue risk tracking
-✔ Competitor monitoring
+# 🏁 Summary
+
+This platform provides:\n
+✔ Complete price intelligence\n
+✔ Executive BI insights\n
+✔ Revenue risk tracking\n
+✔ Competitor monitoring\n
 ✔ Production-grade architecture
+
