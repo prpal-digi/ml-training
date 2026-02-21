@@ -1,0 +1,16 @@
+# ==========================================================
+# BRONZE INGESTION PIPELINE (Pattern 1)
+# ----------------------------------------------------------
+# Purpose: Raw Landing from external sources.
+# Developer Note: 
+# - This is a generic pattern for any Source -> Bronze flow.
+# - Parameters like 'table_name' or 'connection' come from JOB/SOURCE config.
+# ==========================================================
+
+pipeline_name: "bronze_ingestion_pipeline"
+
+stages:
+  - ingestion_stage            # Reads from JDBC, S3, FTP, or Kafka
+  - audit_column_stage         # Adds metadata (load_timestamp, source_system_name)
+  - quality_metrics_stage      # Records row counts and basic ingestion stats
+  - bronze_writer_stage        # Final write to Delta Lake (Bronze Layer)

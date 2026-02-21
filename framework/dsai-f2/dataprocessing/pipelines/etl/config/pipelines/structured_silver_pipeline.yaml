@@ -1,0 +1,19 @@
+# ==========================================================
+# STRUCTURED SILVER PIPELINE (Pattern 2)
+# ----------------------------------------------------------
+# Purpose: Cleaning & Validation of structured data.
+# Developer Note:
+# - Use this for Bronze-to-Silver movement of tabular data.
+# - Order is: Read -> Clean -> Validate -> Format -> Write.
+# ==========================================================
+
+pipeline_name: "structured_silver_pipeline"
+
+stages:
+  - delta_reader_stage         # Reads from Bronze Delta table
+  - trim_columns_stage         # Removes leading/trailing spaces from strings
+  - null_handler_stage         # Drops or fills missing values based on job config
+  - duplicate_removal_stage    # Removes duplicates based on key columns
+  - type_cast_stage            # Ensures columns are in correct Spark data types
+  - schema_validation_stage    # Rejects data if schema doesn't match target
+  - silver_writer_stage        # Final write to Delta Lake (Silver Layer)
