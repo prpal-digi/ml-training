@@ -1,0 +1,27 @@
+spark:
+  app_name: "MultiSourceCDC"
+
+  master: "local[*]"
+
+  packages:
+    - "io.delta:delta-spark_2.12:3.2.0"
+    - "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0"
+    - "org.apache.hadoop:hadoop-aws:3.3.4"
+
+  configs:
+
+    # Delta Lake (MANDATORY)
+    spark.sql.extensions: "io.delta.sql.DeltaSparkSessionExtension"
+    spark.sql.catalog.spark_catalog: "org.apache.spark.sql.delta.catalog.DeltaCatalog"
+
+    # Memory / Performance
+    spark.executor.memory: "2g"
+    spark.driver.memory: "1g"
+    spark.serializer: "org.apache.spark.serializer.KryoSerializer"
+    spark.sql.shuffle.partitions: "200"
+
+    # S3A Support (even if unused now — future safe)
+    spark.hadoop.fs.s3a.impl: "org.apache.hadoop.fs.s3a.S3AFileSystem"
+    spark.hadoop.fs.s3a.path.style.access: "true"
+
+  log_level: "WARN"
