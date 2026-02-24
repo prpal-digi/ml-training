@@ -3,7 +3,7 @@ Interface for all data source connectors
 """
 from abc import ABC, abstractmethod
 from typing import Any, Dict, Optional
-from core.interfaces.job_context import JobContext
+from common.core.interfaces.job_context import JobContext
 
 class IBaseConnector(ABC):
     """

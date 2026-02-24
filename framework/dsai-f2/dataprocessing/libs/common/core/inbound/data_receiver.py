@@ -12,8 +12,8 @@ from datetime import datetime
 from .models import InboundRequest, InboundResponse, InboundStatus, FileInboundRequest
 from .validation import InboundValidator, ValidationError
 # Import directly to avoid connection_factory dependency chain
-from core.interfaces.job_context import JobContext, JobType, SourceType
-from core.interfaces.data_envelope import DataEnvelope
+from common.core.interfaces.job_context import JobContext, JobType, SourceType
+from common.core.interfaces.data_envelope import DataEnvelope
 
 logger = logging.getLogger(__name__)
 

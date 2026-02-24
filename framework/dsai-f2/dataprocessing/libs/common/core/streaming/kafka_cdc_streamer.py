@@ -11,9 +11,9 @@ from pyspark.sql.functions import from_json, col, struct, to_json
 from pyspark.sql.types import StructType, StructField, StringType, LongType, MapType
 import logging
 
-from core.interfaces.base_connector import IBaseConnector
-from core.interfaces.job_context import JobContext
-from core.streaming.cdc_event_parser import CdcEventParser, CdcOperation
+from common.core.interfaces.base_connector import IBaseConnector
+from common.core.interfaces.job_context import JobContext
+from common.core.streaming.cdc_event_parser import CdcEventParser, CdcOperation
 
 logger = logging.getLogger(__name__)
 

@@ -1,6 +1,6 @@
 from abc import abstractmethod
-from core.interfaces.base_connector import IBaseConnector
-from core.interfaces.job_context import JobContext
+from common.core.interfaces.base_connector import IBaseConnector
+from common.core.interfaces.job_context import JobContext
 from enum import Enum
 from typing import Any, Dict
 

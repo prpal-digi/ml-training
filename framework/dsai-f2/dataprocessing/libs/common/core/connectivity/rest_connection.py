@@ -7,7 +7,7 @@ from typing import Dict, Any, Optional
 import logging
 import requests
 
-from core.connectivity.base_connection import IConnection, ConnectionStatus
+from common.core.connectivity.base_connection import IConnection, ConnectionStatus
 
 logger = logging.getLogger(__name__)
 

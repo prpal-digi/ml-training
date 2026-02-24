@@ -65,7 +65,7 @@ class SparkSessionFactory:
             return any(keyword in p for p in packages)
 
         if config.enable_delta and not has_package("io.delta"):
-            packages.append(config.maven_coordinates.get("delta", "io.delta:delta-core_2.12:2.4.0"))
+            packages.append(config.maven_coordinates.get("delta", "io.delta:delta-spark_2.12:3.2.0"))
             
         if config.enable_kafka and not has_package("spark-sql-kafka"):
             packages.append(config.maven_coordinates.get("kafka", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0"))

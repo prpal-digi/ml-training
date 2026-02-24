@@ -3,8 +3,8 @@ Dynamic pipeline chain builder (LEGO Logic)
 """
 from typing import List, Dict, Any, Type
 import time
-from core.interfaces.base_plugin import IBaseComponent
-from core.interfaces.job_context import JobContext
+from common.core.interfaces.base_plugin import IBaseComponent
+from common.core.interfaces.job_context import JobContext
 
 class PipelineChainBuilder:
     """

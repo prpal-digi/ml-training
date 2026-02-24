@@ -29,7 +29,7 @@ class SparkConfig:
     enable_s3a: bool = True
     packages: List[str] = field(default_factory=list)
     maven_coordinates: Dict[str, str] = field(default_factory=lambda: {
-        "delta": "io.delta:delta-core_2.12:2.4.0",
+        "delta": "io.delta:delta-spark_2.12:3.2.0",
         "kafka": "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0",
         "aws_bundle": "org.apache.hadoop:hadoop-aws:3.3.4"
     })

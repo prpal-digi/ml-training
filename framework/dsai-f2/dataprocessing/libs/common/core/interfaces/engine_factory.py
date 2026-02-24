@@ -2,7 +2,7 @@
 Factory for instantiating compute engines
 """
 from typing import Dict, Any, Type
-from core.interfaces.base_engine import IDataEngine
+from common.core.interfaces.base_engine import IDataEngine
 
 
 class EngineFactory:

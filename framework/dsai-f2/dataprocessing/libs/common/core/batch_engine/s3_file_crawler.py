@@ -1,8 +1,8 @@
 from typing import List, Dict, Optional, Any
 from pyspark.sql import SparkSession, DataFrame
 from datetime import datetime
-from core.interfaces.connection_factory import ConnectionFactory
-from core.interfaces.job_context import JobContext
+from common.core.interfaces.connection_factory import ConnectionFactory
+from common.core.interfaces.job_context import JobContext
 import logging
 
 logger = logging.getLogger(__name__)

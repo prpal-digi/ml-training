@@ -9,10 +9,10 @@ from typing import Dict, Any
 import yaml
 import os
 
-from core.connectivity.rest_connection import RESTConnection
-from core.connectivity.jdbc_connection import JDBCConnection
-from core.connectivity.s3a_connection import S3AConnection
-from core.interfaces.base_connector import IBaseConnector
+from common.core.connectivity.rest_connection import RESTConnection
+from common.core.connectivity.jdbc_connection import JDBCConnection
+from common.core.connectivity.s3a_connection import S3AConnection
+from common.core.interfaces.base_connector import IBaseConnector
 
 
 class ConnectionFactory:
