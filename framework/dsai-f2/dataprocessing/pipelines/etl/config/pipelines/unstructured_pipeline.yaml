@@ -1,0 +1,26 @@
+# ==========================================================
+# UNSTRUCTURED DATA PIPELINE (Pattern 6)
+# ----------------------------------------------------------
+# Purpose: Processing Non-Tabular Data (Images/PDFs/Text).
+# Developer Note: 
+# - Use this for AI/ML readiness (OCR, Text Extraction, Embeddings).
+# - This pipeline often interacts with external AI services.
+# ==========================================================
+
+pipeline_name: "unstructured_pipeline"
+
+stages:
+  - ingestion_stage            # Reads raw files from S3/Ozone/Blob Storage
+  
+  - external_api_enrichment_stage 
+
+  # 💡 Call OCR (for PDFs) or Object Detection (for Images)
+  # Config in Job: API Endpoint, API Key, Model Name
+
+  - json_flatten_stage         # Parses the JSON response received from AI APIs
+  
+  - derived_column_stage       # Extract specific tags or metadata from AI response
+  
+  - quality_metrics_stage      # Checks if extraction confidence is above threshold
+  
+  - silver_writer_stage        # Saves metadata and file references to Silver Delta table
