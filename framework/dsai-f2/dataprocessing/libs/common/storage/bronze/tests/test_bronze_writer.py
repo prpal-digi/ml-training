@@ -43,16 +43,22 @@ class TestBronzeDeltaWriter(unittest.TestCase):
 
     def tearDown(self):
         """Clean up temp directory."""
-        shutil.rmtree(self.test_dir)
+        # shutil.rmtree(self.test_dir)
 
     def test_bronze_write_adds_timestamp(self):
         """Test that arrival_timestamp is automatically added."""
         df = self.spark.createDataFrame([(1, "test")], schema=_SCHEMA)
 
         target_path = os.path.join(self.test_dir, "bronze_table")
+        print("\nStored at:", target_path)
         self.writer.write(df, path=target_path)
 
         result_df = self.spark.read.format("delta").load(target_path)
+
+        # ---- Show what was actually written (arrival_timestamp visible here) ----
+        print("\n[test_bronze_write_adds_timestamp] Written Delta row:")
+        result_df.show(truncate=False)
+        result_df.printSchema()
 
         self.assertIn("arrival_timestamp", result_df.columns)
         self.assertEqual(result_df.count(), 1)
@@ -70,6 +76,13 @@ class TestBronzeDeltaWriter(unittest.TestCase):
         self.writer.write(df, metadata=metadata, path=target_path)
 
         result_df = self.spark.read.format("delta").load(target_path)
+
+        # ---- arrival_timestamp + metadata columns are visible AFTER the write ----
+        print("\n[test_metadata_enrichment] Written Delta row (with all injected columns):")
+        result_df.show(truncate=False)
+        result_df.printSchema()
+        # --------------------------------------------------------------------------
+
         self.assertIn("source_system", result_df.columns)
         self.assertIn("batch_id", result_df.columns)
         self.assertEqual(result_df.first()["source_system"], "kafka_main")
@@ -85,6 +98,12 @@ class TestBronzeDeltaWriter(unittest.TestCase):
         self.writer.write(df2, path=target_path)
 
         result_df = self.spark.read.format("delta").load(target_path)
+
+        # ---- Both rows with their individual arrival_timestamps ----
+        print("\n[test_append_behavior] Both appended rows (each has its own arrival_timestamp):")
+        result_df.orderBy("id").show(truncate=False)
+        # ------------------------------------------------------------
+
         self.assertEqual(result_df.count(), 2)
 
 
