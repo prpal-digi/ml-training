@@ -1,16 +1,36 @@
-FROM python:3.10-slim
+FROM python:3.11-slim
 
 WORKDIR /app
 
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
 
-COPY app ./app
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt && \
+    pip install --no-cache-dir grpcio grpcio-tools
 
-EXPOSE 8007
+COPY app/ ./app/
+COPY protos/ ./protos/
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:8007/health || exit 1
+# ✅ Generate proto pb2 files into app/proto
+RUN mkdir -p ./app/proto && \
+    python -m grpc_tools.protoc \
+        -I./protos \
+        --python_out=./app/proto \
+        --grpc_python_out=./app/proto \
+        ./protos/anomaly.proto && \
+    sed -i 's/^import anomaly_pb2 as anomaly__pb2/from . import anomaly_pb2 as anomaly__pb2/' \
+        ./app/proto/anomaly_pb2_grpc.py && \
+    touch ./app/proto/__init__.py && \
+    echo "✅ Anomaly proto generated"
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8007"]
+RUN mkdir -p /app/logs
+
+EXPOSE 50056
+
+CMD ["python", "-m", "app.grpc_server"]

@@ -1,0 +1,9 @@
+apache-flink==1.18.0
+fastapi
+uvicorn
+aiohttp
+pyyaml
+pydantic
+kafka-python
+setuptools
+# Add your other dependencies

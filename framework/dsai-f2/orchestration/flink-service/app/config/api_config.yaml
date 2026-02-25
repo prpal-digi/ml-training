@@ -1,0 +1,56 @@
+
+
+  # prediction/forecast model
+
+# Short routing skeleton (you can expand)
+# routing:
+#   order_status:
+#     labels: ["order status"]
+#     agents: ["api"]        # default for order status
+#   general_inquiry:
+#     labels: ["general inquiry"]
+#     agents: ["rag"]
+#   product_complaint:
+#     labels: ["product complaint"]
+#     agents: ["rag", "api"]
+#   billing_issue:
+#     labels: ["billing issue", "refund"]
+#     agents: ["rag", "api"]
+#   technical_support:
+#     labels: ["technical support"]
+#     agents: ["rag"]
+#   account_information:
+#     labels: ["account information"]
+#     agents: ["rag"]
+#   prediction_forecast:
+#     labels: ["forecast", "predict"]
+#     agents: ["custom_model"]
+
+behavior:
+  concurrent_calls: true
+  single_intent_mode: false
+
+output:
+  topic: "output.text"
+
+routing:
+  order status:
+    route: ["api"]
+
+  billing issue:
+    route: ["api",rag]
+
+  technical support:
+    route: ["rag"]
+
+  account information:
+    route: ["rag"]
+
+  product complaint:
+    route: ["rag", "api"]
+
+  general inquiry:
+    route: ["rag"]
+
+  prediction_forecast:
+    route: ["custom"]

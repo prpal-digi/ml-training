@@ -23,3 +23,7 @@ anthropic>=0.25.0
 
 # Utilities
 typing-extensions>=4.8.0
+
+grpcio
+grpcio-tools
+protobuf

@@ -4,3 +4,7 @@ pydantic
 pydantic-core
 requests
 python-dotenv
+grpcio
+grpcio-tools
+protobuf
+pydantic

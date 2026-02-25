@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+kafka-python
+pydantic
+pyyaml
+requests

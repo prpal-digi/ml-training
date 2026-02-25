@@ -1,6 +1,12 @@
-uvicorn
 fastapi
-python-multipart
+uvicorn
+pydantic
 pytesseract
+Pillow
 python-docx
 PyMuPDF
+grpcio
+grpcio-tools
+protobuf
+python-multipart
+requests
