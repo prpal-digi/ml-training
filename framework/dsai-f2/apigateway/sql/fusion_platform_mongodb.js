@@ -85,7 +85,7 @@ db.createCollection("storage_provider_config", {
       required: ["customer_id", "provider", "environment"],
       properties: {
         customer_id: { bsonType: "objectId" },
-        provider: { enum: ["LOCAL", "S3", "AZURE", "GCP"] },
+        provider: { enum: ["LOCAL", "AWS", "AZURE", "GCP"] },
         base_path: { bsonType: "string" },
         bucket_name: { bsonType: "string" },
         container_name: { bsonType: "string" },
