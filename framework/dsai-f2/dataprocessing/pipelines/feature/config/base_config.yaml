@@ -1,0 +1,32 @@
+# Global Defaults
+metadata:
+  version: "1.0"
+  owner: "dsai_platform_team"
+
+# Default Spark Settings (Can be overridden in env.yaml)
+spark_defaults:
+  app_name: "DSAI_Feature_Job"
+  serialization: "kryo"
+  log_level: "INFO"
+
+# Default Validation Thresholds
+validation_defaults:
+  max_null_pct: 5.0
+  drift_threshold_psi: 0.2
+  correlation_threshold: 0.95
+
+# Default Sink Settings
+sinks_defaults:
+  offline:
+    format: "delta"
+    mode: "merge"
+  online:
+    ttl: 86400  # 24 hours
+    key_prefix: "fg"
+
+# Common Pipeline Stages (Template)
+stages:
+  - name: "data_health_check"
+    type: "stats_validator"
+  - name: "feature_assembly"
+    type: "feature_assembler"
