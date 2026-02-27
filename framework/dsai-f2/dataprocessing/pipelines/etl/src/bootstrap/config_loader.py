@@ -92,5 +92,5 @@ class ConfigLoader:
             'pipeline_pattern': pipeline_name
         }
 
-        logger.info(f"✅ Configuration successfully assembled for {job_key}")
+        logger.info(f"Configuration successfully assembled for {job_key}")
         return full_config

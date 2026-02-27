@@ -1,3 +1,7 @@
+from pyspark.sql import DataFrame
+from ...base.base_stage import BaseStage
+from ....pipeline.stage_registry import StageRegistry
+
 @StageRegistry.register("lineage_tracking")
 class LineageTrackingStage(BaseStage):
     """

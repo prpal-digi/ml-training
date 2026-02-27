@@ -1,5 +1,10 @@
+from pyspark.sql import DataFrame
+from ...base.base_stage import BaseStage
+from ....pipeline.stage_registry import StageRegistry
+
 @StageRegistry.register("null_handler")
 class NullHandlerStage(BaseStage):
+
     """
     Handles missing values (NULLs) by replacing them with user-defined defaults.
 
