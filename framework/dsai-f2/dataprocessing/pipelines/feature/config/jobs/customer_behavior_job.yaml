@@ -1,0 +1,36 @@
+# Inherit everything from base
+extends: "base_config.yaml"
+
+job_id: "customer_behavior_v1"
+
+# 1. Data Source & Destination (Specific to this job)
+io:
+  input_path: "s3://silver-layer/customer_events/"
+  output_path: "s3://gold-layer/customer_features/"
+  entity_id: "cust_id"
+  timestamp_col: "ts"
+
+# 2. Specific Feature Engineering Steps
+# Ye base stages ke beech mein ya baad mein execute hongi
+stages:
+  - name: "numeric_features"
+    type: "numerical_processor"
+    params:
+      columns: ["total_spend", "login_count"]
+      impute_strategy: "mean"
+  
+  - name: "cat_features"
+    type: "categorical_processor"
+    params:
+      columns: ["gender", "city"]
+      encoding: "one_hot"
+
+# 3. Overriding Base Setting (Optional)
+# Maan lo is job ke liye humein 10% nulls allow karne hain
+validation_thresholds:
+  max_null_pct: 10.0
+
+# 4. Online Store Specifics
+storage:
+  online:
+    key_prefix: "cust_beh"

@@ -54,7 +54,7 @@ CREATE TABLE licenses (
 CREATE TABLE storage_provider_config (
     storage_provider_id BIGINT PRIMARY KEY AUTO_INCREMENT,
     customer_id BIGINT,
-    provider ENUM('LOCAL','S3','AZURE','GCP'),
+    provider ENUM('LOCAL','AWS','AZURE','GCP','FTP','SFTP'),
     bucket_name VARCHAR(255),
     container_name VARCHAR(255),
     base_path VARCHAR(500),

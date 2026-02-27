@@ -1,0 +1,38 @@
+# --- Base Configuration Template ---
+
+# 1. Spark Engine Settings
+spark_settings:
+  app_name: "DSAI_Feature_Engine"
+  master: "yarn" # or "local[*]"
+  config:
+    spark.sql.shuffle.partitions: "200"
+    spark.delta.logStore.class: "org.apache.spark.sql.delta.storage.S3SingleDriverLogStore"
+    spark.sql.extensions: "io.delta.sql.DeltaSparkSessionExtension"
+
+# 2. Global Data Quality Gates (Validation)
+validation_thresholds:
+  max_null_pct: 5.0
+  drift_threshold_psi: 0.2
+  correlation_filter_threshold: 0.95
+  freshness_sla_minutes: 1440 # 24 hours
+
+# 3. Default Storage Settings
+storage:
+  offline:
+    format: "delta"
+    save_mode: "merge" # Upsert logic
+    partition_by: ["year", "month"]
+  online:
+    store_type: "redis"
+    ttl: 86400 # 24 hours
+    key_prefix: "feature_store"
+
+# 4. Default Stages (Standard Workflow)
+# Har job mein ye stages by default chalengi agar override na ho
+default_stages:
+  - name: "health_check"
+    type: "stats_validator"
+  - name: "assembler"
+    type: "feature_assembler"
+    params:
+      join_type: "inner"
