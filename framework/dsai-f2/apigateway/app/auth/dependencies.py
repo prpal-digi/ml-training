@@ -1,0 +1,66 @@
+"""
+FastAPI dependency functions.
+Uses get_operations() from factory — DB-agnostic.
+"""
+import json
+from fastapi import Request, Depends, Form, HTTPException
+from sqlalchemy.orm import Session
+from app.auth.authorization import verify_token
+from app.common.exceptions import UnauthorizedException
+from app.database.factory import get_db, get_operations
+from app.utils.logger import get_logger
+
+logger = get_logger(__name__)
+
+
+# ── Admin dependencies ──
+
+def get_current_user(request: Request) -> dict:
+    """Verifies JWT token from Authorization header."""
+    token = request.headers.get("Authorization", "")
+    return verify_token(token)
+
+
+def require_admin(request: Request) -> dict:
+    """Verifies JWT and ensures role is admin."""
+    token   = request.headers.get("Authorization", "")
+    payload = verify_token(token)
+    if payload.get("role") != "admin":
+        raise UnauthorizedException("Admin role required")
+    return payload
+
+
+# ── Public dependencies ──
+
+async def validate_public_request(
+    payload: str      = Form(...),
+    db:      Session  = Depends(get_db),
+) -> dict:
+    """
+    Validates tenant + user + API key from inside the JSON payload.
+    Uses get_operations() — works with any DB_TYPE.
+    """
+    try:
+        parsed = json.loads(payload)
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON payload")
+
+    try:
+        tenant   = parsed["user_info"]["identity"]["tenant_id"]
+        username = parsed["user_info"]["identity"]["user_id"]
+        api_key  = parsed["user_info"]["auth"]["api_key"]
+    except KeyError as e:
+        raise HTTPException(status_code=400, detail=f"Missing required field: {e}")
+
+    if not api_key:
+        raise HTTPException(status_code=401, detail="API key is required")
+
+    ops      = get_operations()
+    identity = ops.validate_tenant_and_user(db, tenant, username, api_key)
+
+    if not identity:
+        logger.warning(f"Validation failed: tenant={tenant}, user={username}")
+        raise HTTPException(status_code=401, detail="Invalid tenant, user or API key")
+
+    logger.info(f"Request validated: tenant={tenant}, customer_id={identity['customer_id']}")
+    return identity

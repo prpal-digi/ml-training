@@ -1,30 +1,42 @@
-from app.storage.adapters.local import LocalStorageAdapter
-from app.storage.adapters.aws import S3StorageAdapter
-from app.storage.adapters.azure import AzureBlobStorageAdapter
-from app.storage.adapters.gcp import GCSStorageAdapter
-from app.storage.adapters import StorageAdapter
+"""
+Storage factory returns the correct adapter based on provider value from DB.
+DB enum values: LOCAL, S3, AZURE, GCP
+Storage factory accepts both S3 and AWS to handle either convention.
+"""
+from app.storage.adapters.base import StorageAdapter
+from app.utils.logger import get_logger
 
-def get_storage_adapter(cfg):
-   print(f"Getting storage adapter for provider: {cfg['provider']} with config: {cfg}")
-   if cfg["provider"].upper() in ("LOCAL", "INTERNAL"):
-    return LocalStorageAdapter(cfg["base_path"])
+logger = get_logger(__name__)
 
-    if cfg["provider"] == "AWS":
+
+def get_storage_adapter(cfg: dict) -> StorageAdapter:
+    provider = cfg["provider"].upper()
+    logger.info(f"Getting storage adapter for provider: {provider}")
+
+    if provider in ("LOCAL", "INTERNAL"):
+        from app.storage.adapters.local import LocalStorageAdapter
+        return LocalStorageAdapter(cfg["base_path"])
+
+    elif provider in ("S3", "AWS"):        # S3 = DB enum value, AWS = legacy alias
+        from app.storage.adapters.aws import S3StorageAdapter
         return S3StorageAdapter(
             bucket_name=cfg["bucket_name"],
-            region=cfg["region"]
+            region=cfg["region"],
         )
 
-    if cfg["provider"] == "AZURE":
+    elif provider == "AZURE":
+        from app.storage.adapters.azure import AzureBlobStorageAdapter
         return AzureBlobStorageAdapter(
             endpoint_url=cfg["endpoint_url"],
-            container_name=cfg["container_name"]
+            container_name=cfg["container_name"],
         )
 
-    if cfg["provider"] == "GCP":
+    elif provider == "GCP":
+        from app.storage.adapters.gcp import GCSStorageAdapter
         return GCSStorageAdapter(
             bucket_name=cfg["bucket_name"],
-            project_id=cfg["project_id"]
+            project_id=cfg["project_id"],
         )
 
-    raise Exception("Unsupported storage provider")
+    else:
+        raise ValueError(f"Unsupported storage provider: {provider}")
