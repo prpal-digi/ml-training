@@ -21,14 +21,12 @@ parts/
 sdist/
 var/
 wheels/
-share/python-wheels/
 *.egg-info/
 .installed.cfg
 *.egg
 MANIFEST
 
 # Virtual Environments
-.env
 .venv
 env/
 venv/
@@ -67,7 +65,6 @@ cover/
 *.iml
 
 # DotEnv
-.env
 .env.local
 .env.development.local
 .env.test.local
@@ -79,12 +76,9 @@ logs/
 *.log.*
 
 # Models and Data (Common in AI/ML projects)
-*.h5
-*.pkl
 *.pt
 *.pth
 *.onnx
-data/
 models/
 outputs/
 temp/
