@@ -18,7 +18,7 @@ class BaseStage(ABC):
         """
         self.params = stage_params
         self.context = runtime_context
-        self.spark = runtime_context.spark_session
+        self.spark = runtime_context.spark
         self.logger = get_logger(self.__class__.__name__)
 
     @abstractmethod

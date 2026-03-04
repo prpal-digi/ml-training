@@ -29,6 +29,7 @@ class MetadataStore:
         
         # Format: logs/metadata/jobname_runid.json
         file_path = os.path.join(self.storage_root, f"{job_name}_{run_id}.json")
+        os.makedirs(os.path.dirname(file_path), exist_ok=True)
         
         try:
             with open(file_path, 'w') as f:

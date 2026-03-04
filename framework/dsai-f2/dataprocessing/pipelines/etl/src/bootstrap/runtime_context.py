@@ -38,6 +38,11 @@ class RuntimeContext:
         """Returns the active data engine (SparkEngine, etc.)."""
         return self.engine
 
+    @property
+    def spark(self) -> Any:
+        """Helper to get SparkSession from the underlying engine directly."""
+        return getattr(self.engine, "_session", None)
+
     # ------------------------------------------------------------------
     # Config Access
     # ------------------------------------------------------------------

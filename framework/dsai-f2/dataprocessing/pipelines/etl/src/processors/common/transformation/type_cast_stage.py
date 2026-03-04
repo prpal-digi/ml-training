@@ -6,7 +6,7 @@ from pyspark.sql.functions import col
 from ...base.base_stage import BaseStage
 from ....pipeline.stage_registry import StageRegistry
 
-@StageRegistry.register("type_cast")
+@StageRegistry.register("type_cast_stage")
 class TypeCastStage(BaseStage):
     """
     Standardizes data types by casting columns to specified Spark types 
