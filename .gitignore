@@ -85,7 +85,6 @@ logs/
 *.pth
 *.onnx
 data/
-models/
 outputs/
 temp/
 tmp/
