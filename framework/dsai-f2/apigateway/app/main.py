@@ -8,8 +8,17 @@ from fastapi import FastAPI
 from kafka import KafkaProducer
 
 # Admin routes
-from app.admin_gateway.api.v1.routes import auth, customers, idp_config
-from app.admin_gateway.api.v1.routes import health as admin_health
+from app.admin_gateway.api.v1.routes import (
+    auth,
+    customer,
+    user_management,
+    roles,
+    service_enablement,
+    data_model,
+    tool_integration,
+    idp_config,
+    fusion_config
+)
 
 # Public routes
 from app.public_gateway.api.v1.routes import ingest
@@ -94,10 +103,15 @@ app.add_middleware(PublicGuardMiddleware)
 app.add_middleware(CorrelationMiddleware)
 
 # ── Admin Gateway ──
-app.include_router(admin_health.router, prefix="/admin/api/v1/health",    tags=["Admin - Health"])
-app.include_router(auth.router,         prefix="/admin/api/v1/auth",      tags=["Admin - Auth"])
-app.include_router(customers.router,    prefix="/admin/api/v1/customers",  tags=["Admin - Customers"])
-app.include_router(idp_config.router,   prefix="/admin/api/v1/idp",       tags=["Admin - IDP Config"])
+app.include_router(auth.router, prefix="/api/v1/auth", tags=["Auth"])
+app.include_router(customer.router, prefix="/api/v1/public/customers", tags=["Customer"])
+app.include_router(user_management.router, prefix="/api/v1/addUsers", tags=["User Management"])
+app.include_router(roles.router, prefix="/api/v1/roles", tags=["Roles"])
+app.include_router(service_enablement.router, prefix="/api/v1/services", tags=["Service Enablement"])
+app.include_router(data_model.router, prefix="/api/v1/data-models", tags=["Data Models"])
+app.include_router(tool_integration.router, prefix="/api/v1/tools-integration", tags=["Tools Integration"])
+app.include_router(idp_config.router, prefix="/api/v1/idp-config", tags=["IDP Config"])
+app.include_router(fusion_config.router, prefix="/api/v1/fusion-config", tags=["Fusion Config"])
 
 # ── Public Gateway ──
 app.include_router(public_health.router, prefix="/public/api/v1/health",  tags=["Public - Health"])

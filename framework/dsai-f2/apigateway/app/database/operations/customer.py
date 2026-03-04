@@ -1,82 +1,79 @@
-"""
-Customer DB operations — SQLAlchemy ORM.
-"""
 from sqlalchemy.orm import Session
-from sqlalchemy import and_
 from app.models.customer import Customer
-from app.models.license import License
 from app.models.user import User
-from app.utils.logger import get_logger
+from app.models.user_role import UserRole
+from app.models.role import Role
+from app.schemas.admin.customer import CustomerCreate
+from app.utils.helpers import generate_customer_code, hash_password
+from fastapi import HTTPException
 
-logger = get_logger(__name__)
 
+def register_customer(db: Session, data: CustomerCreate):
 
-def validate_tenant_and_user(
-    db: Session, tenant_code: str, username: str, api_key: str
-) -> dict | None:
-    """
-    Validates tenant, user and API key in one query.
-    Returns {user_id, customer_id} or None if invalid.
-    """
-    result = (
-        db.query(User.user_id, Customer.customer_id)
-        .join(Customer, User.customer_id == Customer.customer_id)
-        .join(License, License.customer_id == Customer.customer_id)
-        .filter(
-            Customer.customer_code == tenant_code,
-            User.username          == username,
-            License.api_key        == api_key,
-            License.status         == "ACTIVE",
-            User.status            == "ACTIVE",
+    # Check if username already exists
+    existing_user = db.query(User).filter(User.username == data.username).first()
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Username already exists")
+
+    # Check if user email already exists
+    existing_user_email = db.query(User).filter(User.email == data.user_email).first()
+    if existing_user_email:
+        raise HTTPException(status_code=400, detail="User email already exists")
+
+    # Check if company email already exists
+    existing_company_email = db.query(Customer).filter(Customer.contact_email == data.company_email).first()
+    if existing_company_email:
+        raise HTTPException(status_code=400, detail="Company email already exists")
+
+    try:
+        # 1️⃣ Create Customer (Company)
+        customer_code = generate_customer_code(db, data.company_name)
+        db_customer = Customer(
+            customer_code=customer_code,
+            customer_name=data.company_name,
+            contact_email=data.company_email,
+            contact_phone=data.phone,
+            contact_address=data.address,
+            status="INACTIVE"
         )
-        .first()
-    )
-    if result:
-        logger.info(f"Tenant validated: tenant={tenant_code}, user={username}")
-        return {"user_id": result.user_id, "customer_id": result.customer_id}
-    logger.warning(f"Validation failed: tenant={tenant_code}, user={username}")
-    return None
 
+        db.add(db_customer)
+        db.commit()
+        db.refresh(db_customer)
 
-def get_customer_by_api_key(db: Session, api_key: str) -> Customer | None:
-    """Returns active customer for a given API key."""
-    return (
-        db.query(Customer)
-        .join(License, License.customer_id == Customer.customer_id)
-        .filter(
-            License.api_key == api_key,
-            License.status  == "ACTIVE",
-            Customer.status == "ACTIVE",
+        # 2️⃣ Create Admin User for that Customer
+        hashed_password = hash_password(data.password)
+        admin_user = User(
+            customer_id=db_customer.customer_id,
+            first_name=data.first_name,
+            last_name=data.last_name,
+            username=data.username,
+            password_hash=hashed_password,
+            email=data.user_email,
+            status="INACTIVE"
         )
-        .first()
-    )
 
+        db.add(admin_user)
 
-def get_customer_by_id(db: Session, customer_id: int) -> Customer | None:
-    return db.query(Customer).filter(Customer.customer_id == customer_id).first()
+        # 3️⃣ Commit
+        db.commit()
 
+        customer_admin_role = db.query(Role).filter(Role.role_name == "CUSTOMER_ADMIN").first()
+        print(customer_admin_role.role_id, "idddd")
+        if not customer_admin_role:
+            raise Exception("CUSTOMER_ADMIN role not found")
 
-def get_all_customers(db: Session) -> list[Customer]:
-    return db.query(Customer).order_by(Customer.created_at.desc()).all()
+        # Assign role to user
+        user_role = UserRole(
+            user_id=admin_user.user_id,
+            role_id=customer_admin_role.role_id
+        )
 
+        db.add(user_role)
+        db.commit()
 
-def get_customer_by_code(db: Session, customer_code: str) -> Customer | None:
-    return db.query(Customer).filter(Customer.customer_code == customer_code).first()
+        return db_customer
 
-
-def create_customer(db: Session, **data) -> Customer:
-    customer = Customer(**data)
-    db.add(customer)
-    db.flush()
-    db.refresh(customer)
-    logger.info(f"Customer created: customer_id={customer.customer_id}, code={customer.customer_code}")
-    return customer
-
-
-def update_customer(db: Session, customer: Customer, **data) -> Customer:
-    for key, value in data.items():
-        setattr(customer, key, value)
-    db.flush()
-    db.refresh(customer)
-    logger.info(f"Customer updated: customer_id={customer.customer_id}")
-    return customer
+    except Exception as e:
+        db.rollback()
+        raise e

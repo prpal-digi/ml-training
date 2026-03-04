@@ -1,40 +1,61 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
+
 from app.database.factory import get_db
-from app.auth.dependencies import require_admin
-from app.admin_gateway.api.v1.services.idp_service import get_idp_config, add_idp_config, modify_idp_config
-from app.schemas.admin.idp_config import CreateIDPConfigRequest, UpdateIDPConfigRequest
-from app.schemas.common.common import BaseResponse
+from app.auth.dependencies import get_current_user
+from app.models.user import User
+from app.schemas.admin.idp_config import IdpConfigCreate, IdpConfigUpdate, IdpConfigResponse
+from app.admin_gateway.api.v1.services.idp_config_service import (
+    create_idp_config_service,
+    get_idp_config_service,
+    get_all_idp_configs_service,
+    update_idp_config_service,
+    delete_idp_config_service,
+)
 
 router = APIRouter()
 
 
-@router.get("/{fusion_config_id}", response_model=BaseResponse)
-async def fetch_idp_config(
-    fusion_config_id: int,
-    db:    Session = Depends(get_db),
-    admin: dict    = Depends(require_admin),
+@router.post("/", response_model=IdpConfigResponse)
+def create(
+    data: IdpConfigCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    config = get_idp_config(db, fusion_config_id)
-    return BaseResponse(success=True, message="IDP config fetched", data=config)
+    return create_idp_config_service(db, data, current_user)
 
 
-@router.post("", response_model=BaseResponse)
-async def create_idp_config(
-    payload: CreateIDPConfigRequest,
-    db:    Session = Depends(get_db),
-    admin: dict    = Depends(require_admin),
+@router.get("/{idp_id}", response_model=IdpConfigResponse)
+def get_one(
+    idp_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    config = add_idp_config(db, payload.model_dump())
-    return BaseResponse(success=True, message="IDP config created", data=config)
+    return get_idp_config_service(db, idp_id)
 
 
-@router.patch("/{idp_id}", response_model=BaseResponse)
-async def update_idp_config(
-    idp_id:  int,
-    payload: UpdateIDPConfigRequest,
-    db:    Session = Depends(get_db),
-    admin: dict    = Depends(require_admin),
+@router.get("/", response_model=list[IdpConfigResponse])
+def get_all(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    config = modify_idp_config(db, idp_id, payload.model_dump(exclude_none=True))
-    return BaseResponse(success=True, message="IDP config updated", data=config)
+    return get_all_idp_configs_service(db)
+
+
+@router.put("/{idp_id}", response_model=IdpConfigResponse)
+def update(
+    idp_id: int,
+    data: IdpConfigUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return update_idp_config_service(db, idp_id, data)
+
+
+@router.delete("/{idp_id}")
+def delete(
+    idp_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    return delete_idp_config_service(db, idp_id)
