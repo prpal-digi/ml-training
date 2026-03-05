@@ -24,7 +24,8 @@ class PipelineBuilder:
         # Yeh hamare processors ka "Oxygen" hai
         stage_context = StageContext(
             spark=self.runtime_context.spark,
-            config=self.config
+            config=self.config,
+            runtime_context=self.runtime_context
         )
 
         # 2. Get the ordered list of stages from YAML

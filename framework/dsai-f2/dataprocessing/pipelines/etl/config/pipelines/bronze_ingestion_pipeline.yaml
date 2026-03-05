@@ -1,16 +1,74 @@
 # ==========================================================
-# BRONZE INGESTION PIPELINE (Pattern 1)
+# BRONZE INGESTION PIPELINE
 # ----------------------------------------------------------
-# Purpose: Raw Landing from external sources.
-# Developer Note: 
-# - This is a generic pattern for any Source -> Bronze flow.
-# - Parameters like 'table_name' or 'connection' come from JOB/SOURCE config.
+# Purpose:
+#   Generic ingestion pipeline for landing raw data into
+#   the Bronze layer of the lakehouse.
+#
+# Supports:
+#   - JDBC sources
+#   - Files (S3 / ADLS / GCS)
+#   - Kafka / CDC streams
+#
+# Design Goals:
+#   - Fully configurable
+#   - Reusable across datasets
+#   - Production observability
 # ==========================================================
 
-pipeline_name: "bronze_ingestion_pipeline"
+pipeline:
+  name: bronze_ingestion_pipeline
+  layer: bronze
+  engine: spark
+  type: batch
+
+execution:
+  retry_count: 3
+  retry_delay_seconds: 60
+  fail_fast: true
+
+monitoring:
+  enable_metrics: true
+  enable_lineage: true
+  enable_stage_logging: true
 
 stages:
-  - ingestion_stage            # Reads from JDBC, S3, FTP, or Kafka
-  - audit_column_stage         # Adds metadata (load_timestamp, source_system_name)
-  - quality_metrics_stage      # Records row counts and basic ingestion stats
-  - bronze_writer_stage        # Final write to Delta Lake (Bronze Layer)
+  - jdbc_ingestion
+  - audit_columns
+  - quality_metrics
+  - bronze_writer
+
+stage_params:
+  jdbc_ingestion:
+    reader_type: dynamic
+    infer_schema: true
+    max_files_per_trigger: 1000
+    error_handling:
+      strategy: fail_pipeline
+      retry_count: 2
+
+  audit_columns:
+    columns:
+      ingestion_timestamp: current_timestamp
+      ingestion_date: current_date
+      pipeline_name: pipeline_name
+      source_system: source_system_name
+
+  quality_metrics:
+    metrics:
+      - row_count
+      - null_count
+      - duplicate_count
+    sample_ratio: 0.1
+
+  bronze_writer:
+    format: delta
+    mode: append
+    merge_schema: true
+    optimize_write: true
+    auto_compaction: true
+    partition_by:
+      - ingestion_date
+    checkpoint:
+      enabled: true
+      location: checkpoints/bronze

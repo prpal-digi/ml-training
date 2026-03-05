@@ -3,3 +3,4 @@ pyyaml
 delta-spark==3.1.0
 kafka-python
 requests
+python-dotenv

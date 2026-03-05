@@ -1,0 +1,57 @@
+job:
+  name: order_bronze_job
+  environment: dev
+  tags:
+    - bronze
+    - ingestion
+    - orders
+
+pipeline: bronze_ingestion_pipeline
+engine: spark
+pipeline_class: JdbcToBronzePipeline
+
+connections_config: config/connections/connections.yaml
+
+connections:
+  source: orders_db
+  target: raw_data_s3
+
+source:
+  connection: orders_db
+  database: inventory
+  table: orders
+
+  extraction:
+    type: incremental
+    column: updated_at
+
+  reader_options:
+    fetchsize: 10000
+    partition_column: id
+    lower_bound: 1
+    upper_bound: 100000
+    num_partitions: 8
+
+target:
+  connection: raw_data_s3
+  format: delta
+  path: bronze/orders
+
+  write_options:
+    mode: append
+    merge_schema: true
+    partition_by:
+      - ingestion_date
+
+spark:
+  configs:
+    spark.sql.shuffle.partitions: 200
+    spark.executor.memory: 4g
+
+monitoring:
+  enable_metrics: true
+  enable_lineage: true
+
+runtime:
+  retries: 3
+  retry_backoff_seconds: 60

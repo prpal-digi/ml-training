@@ -15,11 +15,18 @@ class StageContext:
         dimensions (dict): Cached dimension DataFrames for enrichment.
     """
     
-    def __init__(self, spark: SparkSession, config: dict):
+    def __init__(self, spark: SparkSession, config: dict, runtime_context=None):
         self.spark = spark
         self.config = config
+        self.runtime_context = runtime_context
         self.logger = logging.getLogger("DataPipeline")
         self.dimensions = {}
+
+    def get_connection(self, name: str):
+        """Retrieves an initialized connection."""
+        if self.runtime_context:
+            return self.runtime_context.get_connection(name)
+        raise ValueError("Runtime context not available to fetch connection")
 
     def set_dimension(self, name: str, df):
         """Caches a dimension DataFrame for later use in joins."""

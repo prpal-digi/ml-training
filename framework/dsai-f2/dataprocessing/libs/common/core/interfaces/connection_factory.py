@@ -2,7 +2,7 @@
 ConnectionFactory
 -----------------
 Centralized factory for creating external system connections.
-Supports JDBC, S3A (Ozone), and REST connections.
+Supports JDBC, S3A (Ozone), Local and REST connections.
 """
 
 from typing import Dict, Any
@@ -12,6 +12,7 @@ import os
 from common.core.connectivity.rest_connection import RESTConnection
 from common.core.connectivity.jdbc_connection import JDBCConnection
 from common.core.connectivity.s3a_connection import S3AConnection
+from common.core.connectivity.local_connection import LocalConnection
 from common.core.interfaces.base_connector import IBaseConnector
 
 
@@ -56,6 +57,9 @@ class ConnectionFactory:
 
         elif conn_type == "s3a":
             return S3AConnection(resolved_config)
+
+        elif conn_type == "local":
+            return LocalConnection(resolved_config)
 
         else:
             raise ValueError(f"Unsupported connection type: {conn_type}")

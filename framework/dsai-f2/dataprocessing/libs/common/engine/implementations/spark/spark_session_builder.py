@@ -22,15 +22,20 @@ class SparkSessionFactory:
         """
         # Windows-specific Hack: Set HADOOP_HOME if missing to avoid immediate crash
         # Note: Real winutils.exe is still needed for full functionality, but this helps init.
-        if os.name == 'nt' and 'HADOOP_HOME' not in os.environ:
-            logger.warning("HADOOP_HOME not set. Setting temporary HADOOP_HOME to avoid immediate crash.")
-            # Create a dummy hadoop/bin dir
-            hadoop_dir = os.path.join(os.getcwd(), "hadoop")
-            bin_dir = os.path.join(hadoop_dir, "bin")
-            os.makedirs(bin_dir, exist_ok=True)
-            os.environ['HADOOP_HOME'] = hadoop_dir
-            # Add to PATH as well
-            os.environ['PATH'] = os.environ['PATH'] + ";" + bin_dir
+        if os.name == 'nt':
+            if 'HADOOP_HOME' not in os.environ:
+                logger.warning("HADOOP_HOME not set. Setting temporary HADOOP_HOME to avoid immediate crash.")
+                # Create a dummy hadoop/bin dir
+                hadoop_dir = os.path.join(os.getcwd(), "hadoop")
+                bin_dir = os.path.join(hadoop_dir, "bin")
+                os.makedirs(bin_dir, exist_ok=True)
+                os.environ['HADOOP_HOME'] = hadoop_dir
+                # Add to PATH as well
+                os.environ['PATH'] = os.environ['PATH'] + ";" + bin_dir
+            if 'SPARK_LOCAL_IP' not in os.environ:
+                os.environ['SPARK_LOCAL_IP'] = '127.0.0.1'
+            if 'SPARK_LOCAL_HOSTNAME' not in os.environ:
+                os.environ['SPARK_LOCAL_HOSTNAME'] = 'localhost'
 
         if cls._session and not cls._session.sparkContext._jsc.sc().isStopped():
             logger.info("Reusing existing Spark Session")
@@ -73,6 +78,9 @@ class SparkSessionFactory:
         if config.enable_s3a and not has_package("hadoop-aws"):
             # Need hadoop-aws for S3A filesystem support
             packages.append(config.maven_coordinates.get("aws_bundle", "org.apache.hadoop:hadoop-aws:3.3.4"))
+            
+        if not has_package("mysql"):
+            packages.append(config.maven_coordinates.get("mysql", "com.mysql:mysql-connector-j:8.0.33"))
             
         if packages:
             # Deduplicate packages

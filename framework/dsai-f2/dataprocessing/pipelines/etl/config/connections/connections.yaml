@@ -1,116 +1,141 @@
 # ============================================================
 # connections.yaml
-# Master connection registry for all environments.
-# Secrets are NEVER stored here — use _env suffix to pull
-# values from environment variables at runtime.
+# Master connection registry for all data sources.
+# NOTE:
+#   - Never store secrets here.
+#   - Use *_env keys to load secrets from environment variables.
+#   - ConnectionFactory will resolve them at runtime.
 # ============================================================
 
 connections:
+  # ==========================================================
+  # JDBC DATABASE CONNECTIONS
+  # ==========================================================
 
-  # ── JDBC / RDBMS ──────────────────────────────────────────
   orders_db:
+    description: "Local Orders MySQL database"
     type: jdbc
     config:
-      url: "jdbc:postgresql://localhost:5432/orders"
-      driver: "org.postgresql.Driver"
-      user_env: ORDERS_DB_USER          # resolves to os.getenv("ORDERS_DB_USER")
+      url: "jdbc:mysql://localhost:3306/inventory"
+      driver: "com.mysql.cj.jdbc.Driver"
+      user_env: ORDERS_DB_USER
       password_env: ORDERS_DB_PASSWORD
 
   inventory_db:
+    description: "Inventory MySQL database"
     type: jdbc
     config:
-      url: "jdbc:mysql://mysql-host:3306/inventory"
+      url: "jdbc:mysql://127.0.0.1:3306/inventory"
       driver: "com.mysql.cj.jdbc.Driver"
       user_env: INVENTORY_DB_USER
       password_env: INVENTORY_DB_PASSWORD
-      # Optional Spark JDBC partitioning hints
-      numPartitions: "8"
-      partitionColumn: "id"
-      lowerBound: "1"
-      upperBound: "1000000"
 
-  # ── S3 / Object Storage (Ozone S3A) ───────────────────────
+      numPartitions: 4
+      partitionColumn: id
+      lowerBound: 1
+      upperBound: 100000
+
+  # ==========================================================
+  # OBJECT STORAGE (S3 / MINIO / OZONE)
+  # ==========================================================
   raw_data_s3:
-    type: s3a
+    description: "Raw local data lake storage"
+    type: local
     config:
-      endpoint: "http://ozone-host:9878"
-      access_key_env: S3_ACCESS_KEY
-      secret_key_env: S3_SECRET_KEY
-      bucket: "raw-data"
-      path_style_access: "true"
-      # Spark hadoopConf keys injected directly
-      fs.s3a.connection.ssl.enabled: "false"
-      fs.s3a.path.style.access: "true"
+      base_path: data/raw
 
   archive_s3:
+    description: "AWS S3 archive bucket"
     type: s3a
     config:
       endpoint: "https://s3.amazonaws.com"
-      access_key_env: AWS_ACCESS_KEY_ID
-      secret_key_env: AWS_SECRET_ACCESS_KEY
       bucket: "my-archive-bucket"
       region: "us-east-1"
+      access_key_env: AWS_ACCESS_KEY_ID
+      secret_key_env: AWS_SECRET_ACCESS_KEY
 
-  # ── REST / External API ───────────────────────────────────
+  # ==========================================================
+  # REST APIs
+  # ==========================================================
+
   payments_api:
+    description: "Payments processing API"
     type: rest
     config:
       base_url: "https://api.payments.io/v2"
-      auth_type: "bearer"                # bearer | basic | api_key | none
+      auth_type: bearer
       token_env: PAYMENTS_API_TOKEN
       timeout_seconds: 30
       retry_attempts: 3
+
       headers:
         Content-Type: "application/json"
         Accept: "application/json"
 
   crm_api:
+    description: "Internal CRM API"
     type: rest
     config:
       base_url: "https://crm.internal/api"
-      auth_type: "basic"
+      auth_type: basic
       username_env: CRM_API_USER
       password_env: CRM_API_PASSWORD
       timeout_seconds: 60
 
-  # ── Kafka / Streaming ─────────────────────────────────────
+  # ==========================================================
+  # KAFKA STREAMING
+  # ==========================================================
+
   orders_kafka:
+    description: "Kafka topic for orders events"
     type: kafka
     config:
-      bootstrap_servers_env: KAFKA_BOOTSTRAP_SERVERS  # "broker1:9092,broker2:9092"
-      security_protocol: "SASL_SSL"                   # PLAINTEXT | SSL | SASL_SSL
-      sasl_mechanism: "PLAIN"
+      bootstrap_servers_env: KAFKA_BOOTSTRAP_SERVERS
+      security_protocol: SASL_SSL
+      sasl_mechanism: PLAIN
       sasl_username_env: KAFKA_USERNAME
       sasl_password_env: KAFKA_PASSWORD
-      # Spark Structured Streaming options
-      startingOffsets: "latest"
-      failOnDataLoss: "false"
 
-  # ── MongoDB ───────────────────────────────────────────────
+      spark_options:
+        startingOffsets: latest
+        failOnDataLoss: false
+
+  # ==========================================================
+  # MONGODB
+  # ==========================================================
+
   product_catalog_mongo:
+    description: "MongoDB product catalog"
     type: mongodb
     config:
-      uri_env: MONGO_URI               # "mongodb://host:27017"
-      database: "catalog"
-      auth_source: "admin"
+      uri_env: MONGO_URI
+      database: catalog
+      auth_source: admin
       username_env: MONGO_USER
       password_env: MONGO_PASSWORD
 
-  # ── SFTP / File Transfer ──────────────────────────────────
+  # ==========================================================
+  # SFTP FILE TRANSFER
+  # ==========================================================
+
   vendor_sftp:
+    description: "Vendor daily SFTP export"
     type: sftp
     config:
       host: "sftp.vendor.com"
       port: 22
       username_env: SFTP_USER
-      private_key_path_env: SFTP_KEY_PATH  # path to PEM file
+      private_key_path_env: SFTP_KEY_PATH
       remote_base_path: "/exports/daily"
       local_staging_path: "/tmp/sftp_staging"
 
-  # ── Delta Lake / Hive Metastore ───────────────────────────
+  # ==========================================================
+  # DELTA LAKE WAREHOUSE
+  # ==========================================================
+
   delta_warehouse:
+    description: "Delta Lake warehouse root"
     type: delta
     config:
       warehouse_path: "s3a://delta-warehouse/"
       catalog: "spark_catalog"
-      # No credentials needed — inherits from SparkSession hadoop config
