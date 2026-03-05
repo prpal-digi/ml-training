@@ -1,0 +1,10 @@
+{
+  "run_id": "run-20260303142454",
+  "job_name": "base/orders_silver_job",
+  "status": "FAILED",
+  "start_time": "2026-03-03T14:24:54.332081",
+  "end_time": "2026-03-03T14:24:58.182698",
+  "duration_seconds": 3.850617,
+  "stages": [],
+  "error": "\u274c Stage 'delta_reader_stage' not found in registry. Ensure the processor is imported and @registered."
+}

@@ -1,0 +1,20 @@
+{
+  "run_id": "run-20260304003931",
+  "job_name": "base/orders_silver_job",
+  "status": "FAILED",
+  "start_time": "2026-03-04T00:39:31.007871",
+  "end_time": "2026-03-04T00:39:49.636537",
+  "duration_seconds": 18.628666,
+  "stages": [
+    {
+      "stage_name": "DeltaReaderStage",
+      "status": "FAILED",
+      "start_time": "2026-03-04T00:39:31.010238",
+      "end_time": "2026-03-04T00:39:49.619843",
+      "duration_seconds": 18.609605,
+      "metrics": {},
+      "error": "[PATH_NOT_FOUND] Path does not exist: bronze/orders."
+    }
+  ],
+  "error": "[PATH_NOT_FOUND] Path does not exist: bronze/orders."
+}

@@ -1,0 +1,10 @@
+{
+  "run_id": "run-20260303160844",
+  "job_name": "base/orders_silver_job",
+  "status": "FAILED",
+  "start_time": "2026-03-03T16:08:44.640130",
+  "end_time": "2026-03-03T16:08:51.732243",
+  "duration_seconds": 7.092113,
+  "stages": [],
+  "error": "\u274c Stage 'trim_columns_stage' not found in registry. Ensure the processor is imported and @registered."
+}
