@@ -60,10 +60,10 @@ class ConfigLoader:
             raise FileNotFoundError(f"Critical Error: Job configuration not found at {job_file_path}")
 
         # 4. Fetch and Merge Pipeline Pattern (e.g., structured_silver_pipeline)
-        pipeline_name = job_config.get("pipeline")
-        if pipeline_name:
-            pipeline_path = os.path.join(self.config_root, "pipelines", f"{pipeline_name}.yaml")
-            logger.debug(f"Loading Pipeline Pattern: {pipeline_name}")
+        pipeline_info = job_config.get("pipeline")
+        if pipeline_info and isinstance(pipeline_info, str):
+            pipeline_path = os.path.join(self.config_root, "pipelines", f"{pipeline_info}.yaml")
+            logger.debug(f"Loading Pipeline Pattern: {pipeline_info}")
             pipeline_config = self._load_yaml(pipeline_path)
             # Merge pipeline into full_config BEFORE merging job_config
             full_config = self._deep_merge(full_config, pipeline_config)
@@ -89,7 +89,7 @@ class ConfigLoader:
             'env': env,
             'job_path': job_key,
             'job_name': job_key.split('/')[-1],
-            'pipeline_pattern': pipeline_name
+            'pipeline_pattern': pipeline_info if isinstance(pipeline_info, str) else 'custom_pipeline'
         }
 
         logger.info(f"Configuration successfully assembled for {job_key}")

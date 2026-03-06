@@ -20,10 +20,27 @@ class NullHandlerStage(BaseStage):
     def execute(self, df: DataFrame) -> DataFrame:
         if df is None: return None
         
-        null_mapping = self.params.get("mapping", {})
-        if not null_mapping:
-            self.logger.warning("No null mapping provided. Skipping NullHandlerStage.")
-            return df
-
-        self.logger.info(f"🧹 Filling NULLs for columns: {list(null_mapping.keys())}")
-        return df.fillna(null_mapping)
+        initial_count = df.count()
+        subset = self.params.get("subset", df.columns)
+        
+        # Identify rows with nulls in the subset
+        # Construct a condition: col1 isNull OR col2 isNull ...
+        from pyspark.sql.functions import col
+        null_condition = getattr(col(subset[0]), "isNull")()
+        for c in subset[1:]:
+            null_condition = null_condition | getattr(col(c), "isNull")()
+            
+        null_df = df.filter(null_condition)
+        null_count = null_df.count()
+        
+        if null_count > 0:
+            self.logger.warning(f"🧹 Found {null_count} records containing NULL values before removal. Showing sample:")
+            null_df.show(5, truncate=False)
+        else:
+            self.logger.info("🧹 No NULL records found in the specified subset.")
+            
+        clean_df = df.dropna(subset=subset)
+        final_count = clean_df.count()
+        
+        self.logger.info(f"🧹 Null Handling complete. Removed: {initial_count - final_count} records. Remaining: {final_count} records.")
+        return clean_df

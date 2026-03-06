@@ -32,6 +32,10 @@ class PipelineBuilder:
         # Example: stages: ["jdbc_ingestion", "null_handler", "silver_writer"]
         stages_config = self.config.get("stages", [])
         
+        # Fallback to pipeline block if stages is not at the root
+        if not stages_config and isinstance(self.config.get("pipeline"), dict):
+            stages_config = self.config["pipeline"].get("stages", [])
+        
         if not stages_config:
             logger.error("❌ No stages defined in the pipeline configuration!")
             raise ValueError("Pipeline configuration must have a 'stages' list.")
