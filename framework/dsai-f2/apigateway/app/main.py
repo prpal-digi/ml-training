@@ -17,7 +17,8 @@ from app.admin_gateway.api.v1.routes import (
     data_model,
     tool_integration,
     idp_config,
-    fusion_config
+    fusion_config,
+    storage_provider,
 )
 
 # Public routes
@@ -103,15 +104,16 @@ app.add_middleware(PublicGuardMiddleware)
 app.add_middleware(CorrelationMiddleware)
 
 # ── Admin Gateway ──
-app.include_router(auth.router, prefix="/api/v1/auth", tags=["Auth"])
-app.include_router(customer.router, prefix="/api/v1/public/customers", tags=["Customer"])
-app.include_router(user_management.router, prefix="/api/v1/addUsers", tags=["User Management"])
-app.include_router(roles.router, prefix="/api/v1/roles", tags=["Roles"])
-app.include_router(service_enablement.router, prefix="/api/v1/services", tags=["Service Enablement"])
-app.include_router(data_model.router, prefix="/api/v1/data-models", tags=["Data Models"])
-app.include_router(tool_integration.router, prefix="/api/v1/tools-integration", tags=["Tools Integration"])
-app.include_router(idp_config.router, prefix="/api/v1/idp-config", tags=["IDP Config"])
-app.include_router(fusion_config.router, prefix="/api/v1/fusion-config", tags=["Fusion Config"])
+app.include_router(auth.router, prefix="/admin/api/v1/auth", tags=["Auth"])
+app.include_router(customer.router, prefix="/admin/api/v1/public/customers", tags=["Customer"])
+app.include_router(user_management.router, prefix="/admin/api/v1/addUsers", tags=["User Management"])
+app.include_router(roles.router, prefix="/admin/api/v1/roles", tags=["Roles"])
+app.include_router(service_enablement.router, prefix="/admin/api/v1/services", tags=["Service Enablement"])
+app.include_router(data_model.router, prefix="/admin/api/v1/data-models", tags=["Data Models"])
+app.include_router(tool_integration.router, prefix="/admin/api/v1/tools-integration", tags=["Tools Integration"])
+app.include_router(idp_config.router, prefix="/admin/api/v1/idp-config", tags=["IDP Config"])
+app.include_router(fusion_config.router, prefix="/admin/api/v1/fusion-config", tags=["Fusion Config"])
+app.include_router(storage_provider.router,prefix="/admin/api/v1/storage-provider-config",tags=["Storage Provider Config"])
 
 # ── Public Gateway ──
 app.include_router(public_health.router, prefix="/public/api/v1/health",  tags=["Public - Health"])
