@@ -18,7 +18,7 @@ settings = get_settings()
 
 logger = get_logger(__name__)
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/admin/api/v1/auth/login")
 
 # ── Admin dependencies ──
 
