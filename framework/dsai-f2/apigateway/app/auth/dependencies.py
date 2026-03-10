@@ -4,21 +4,45 @@ Uses get_operations() from factory — DB-agnostic.
 """
 import json
 from fastapi import Request, Depends, Form, HTTPException
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
+from jose import jwt, JWTError
 from app.auth.authorization import verify_token
 from app.common.exceptions import UnauthorizedException
 from app.database.factory import get_db, get_operations
+from app.models.user import User
+from app.config.settings import get_settings
 from app.utils.logger import get_logger
+
+settings = get_settings()
 
 logger = get_logger(__name__)
 
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
 # ── Admin dependencies ──
 
-def get_current_user(request: Request) -> dict:
-    """Verifies JWT token from Authorization header."""
-    token = request.headers.get("Authorization", "")
-    return verify_token(token)
+def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db)
+):
+
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        email: str = payload.get("sub")
+
+        if email is None:
+            raise HTTPException(status_code=401, detail="Invalid token")
+
+    except JWTError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+    user = db.query(User).filter(User.email == email).first()
+
+    if user is None:
+        raise HTTPException(status_code=401, detail="User not found")
+
+    return user
 
 
 def require_admin(request: Request) -> dict:

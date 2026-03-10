@@ -1,75 +1,35 @@
-"""
-Admin auth service.
-Uses get_operations() from factory — DB-agnostic.
-"""
 from sqlalchemy.orm import Session
-from app.database.factory import get_operations
-from app.auth.authorization import create_access_token, create_refresh_token
-from app.common.exceptions import ConflictException, UnauthorizedException
-from app.utils.helpers import hash_password, verify_password
-from app.utils.logger import get_logger
+from fastapi import HTTPException
 
-logger = get_logger(__name__)
-
-
-def register_user(
-    db: Session,
-    first_name: str, last_name: str,
-    username: str, email: str,
-    password: str, customer_id: int = None,
-) -> dict:
-    ops      = get_operations()
-    existing = ops.get_user_by_email(db, email)
-    if existing:
-        raise ConflictException("Email already registered")
-
-    user = ops.create_user(
-        db,
-        first_name    = first_name,
-        last_name     = last_name,
-        username      = username,
-        email         = email,
-        password_hash = hash_password(password),
-        customer_id   = customer_id,
-        status        = "ACTIVE",
-    )
-    logger.info(f"User registered: {email}")
-    return {
-        "user_id":    user.user_id,
-        "first_name": user.first_name,
-        "last_name":  user.last_name,
-        "email":      user.email,
-        "status":     user.status,
-    }
+from app.database.operations.user import authenticate_user
+from app.database.operations.token import store_user_token
+from app.auth.authorization import create_access_token
 
 
 def login_user(db: Session, email: str, password: str) -> dict:
-    ops  = get_operations()
-    user = ops.get_user_by_email(db, email)
+    """
+    Authenticates user credentials, validates role assignment,
+    generates a JWT access token, and persists it to the database.
+    """
+    user = authenticate_user(db, email, password)
 
-    if not user or not verify_password(password, user.password_hash):
-        raise UnauthorizedException("Invalid email or password")
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
 
-    if user.status != "ACTIVE":
-        raise UnauthorizedException("Account is inactive")
+    if not user.roles:
+        raise HTTPException(status_code=403, detail="User has no assigned role")
 
-    ops.update_last_login(db, user.user_id)
+    # Assuming one role per user
+    role_name = user.roles[0].role_name
 
-    token_data = {
-        "sub":   str(user.user_id),
-        "email": email,
-        "role":  "admin",
-    }
+    token = create_access_token(
+        data={"sub": user.email, "role": role_name}
+    )
+
+    store_user_token(db, user.user_id, token)
+
     return {
-        "user": {
-            "user_id":    user.user_id,
-            "first_name": user.first_name,
-            "last_name":  user.last_name,
-            "email":      user.email,
-        },
-        "tokens": {
-            "access_token":  create_access_token(token_data),
-            "refresh_token": create_refresh_token(token_data),
-            "token_type":    "bearer",
-        },
+        "access_token": token,
+        "token_type": "bearer",
+        "role": role_name
     }
