@@ -29,3 +29,4 @@ class Customer(Base):
     ai_model_keys            = relationship("AIModelKey",            back_populates="customer")
     tools_integrations       = relationship("ToolsIntegration",      back_populates="customer")
     file_upload_policies     = relationship("FileUploadPolicy",      back_populates="customer")
+    onboarding_checklists    = relationship("CustomerOnboardingChecklist", back_populates="customer")

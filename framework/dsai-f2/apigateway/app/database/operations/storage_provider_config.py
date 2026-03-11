@@ -3,7 +3,7 @@ from fastapi import HTTPException
 from app.models.storage_provider_config import StorageProviderConfig
 from app.models.user import User
 
-
+#Post API business logic to update the storage_provider table
 def create_storage_provider(db: Session, data, current_user: User):
     role_names = [role.role_name for role in current_user.roles]
 
@@ -35,7 +35,7 @@ def create_storage_provider(db: Session, data, current_user: User):
     db.refresh(provider)
     return provider
 
-
+#GET API business logic to getbyid from storage_provider table
 def get_storage_provider(db: Session, storage_provider_id: int):
     provider = db.query(StorageProviderConfig).filter(
         StorageProviderConfig.storage_provider_id == storage_provider_id
@@ -46,11 +46,12 @@ def get_storage_provider(db: Session, storage_provider_id: int):
 
     return provider
 
-
+#GET API business logic to getall from storage_provider table
 def get_all_storage_providers(db: Session):
     return db.query(StorageProviderConfig).all()
 
 
+#PUT API business logic to update the record in storage_provider table
 def update_storage_provider(db: Session, storage_provider_id: int, data):
     provider = db.query(StorageProviderConfig).filter(
         StorageProviderConfig.storage_provider_id == storage_provider_id
@@ -66,7 +67,7 @@ def update_storage_provider(db: Session, storage_provider_id: int, data):
     db.refresh(provider)
     return provider
 
-
+#DELETE API business logic to delete the record in storage_provider table
 def delete_storage_provider(db: Session, storage_provider_id: int):
     provider = db.query(StorageProviderConfig).filter(
         StorageProviderConfig.storage_provider_id == storage_provider_id

@@ -19,6 +19,8 @@ from app.admin_gateway.api.v1.routes import (
     idp_config,
     fusion_config,
     storage_provider,
+    onboarding_checklist,
+    customer_onboarding_checklist
 )
 
 # Public routes
@@ -114,6 +116,8 @@ app.include_router(tool_integration.router, prefix="/admin/api/v1/tools-integrat
 app.include_router(idp_config.router, prefix="/admin/api/v1/idp-config", tags=["IDP Config"])
 app.include_router(fusion_config.router, prefix="/admin/api/v1/fusion-config", tags=["Fusion Config"])
 app.include_router(storage_provider.router,prefix="/admin/api/v1/storage-provider-config",tags=["Storage Provider Config"])
+app.include_router(onboarding_checklist.router, prefix="/admin/api/v1/onboarding-checklist", tags=["Onboarding Checklist"])
+app.include_router(customer_onboarding_checklist.router, prefix="/api/v1/customer-onboarding-checklist", tags=["Customer Onboarding Checklist"])
 
 # ── Public Gateway ──
 app.include_router(public_health.router, prefix="/public/api/v1/health",  tags=["Public - Health"])
