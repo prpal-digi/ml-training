@@ -3,6 +3,8 @@ from app.models.customer import Customer
 from app.models.user import User
 from app.models.user_role import UserRole
 from app.models.role import Role
+from app.models.onboarding_checklist import OnboardingChecklist
+from app.models.customer_onboarding_checklist import CustomerOnboardingChecklist
 from app.schemas.admin.customer import CustomerCreate
 from app.utils.helpers import generate_customer_code, hash_password
 from fastapi import HTTPException
@@ -54,22 +56,35 @@ def register_customer(db: Session, data: CustomerCreate):
         )
 
         db.add(admin_user)
-
-        # 3️⃣ Commit
         db.commit()
 
+        # 3️⃣ Add user role in the UserRole table
         customer_admin_role = db.query(Role).filter(Role.role_name == "CUSTOMER_ADMIN").first()
-        print(customer_admin_role.role_id, "idddd")
+
         if not customer_admin_role:
             raise Exception("CUSTOMER_ADMIN role not found")
 
-        # Assign role to user
         user_role = UserRole(
             user_id=admin_user.user_id,
             role_id=customer_admin_role.role_id
         )
 
         db.add(user_role)
+        db.commit()
+
+        # 4️⃣ Fetch all rows from onboarding_checklist and create an entry
+        #    in customer_onboarding_checklist for each one, scoped to this customer
+        checklist_items = db.query(OnboardingChecklist).all()
+
+        for item in checklist_items:
+            customer_checklist = CustomerOnboardingChecklist(
+                customer_id=db_customer.customer_id,
+                checklist_id=item.checklist_id,
+                status="PENDING",
+                completion_percentage=0
+            )
+            db.add(customer_checklist)
+
         db.commit()
 
         return db_customer
