@@ -1,0 +1,44 @@
+{
+  "run_id": "run-20260312171847",
+  "job_name": "base/order_bronze_job",
+  "status": "FAILED",
+  "start_time": "2026-03-12T17:18:47.553894",
+  "end_time": "2026-03-12T17:19:09.404714",
+  "duration_seconds": 21.85082,
+  "stages": [
+    {
+      "stage_name": "JdbcIngestionStage",
+      "status": "SUCCESS",
+      "start_time": "2026-03-12T17:18:47.555225",
+      "end_time": "2026-03-12T17:18:53.120618",
+      "duration_seconds": 5.565393,
+      "metrics": {}
+    },
+    {
+      "stage_name": "AuditColumnStage",
+      "status": "SUCCESS",
+      "start_time": "2026-03-12T17:18:53.121105",
+      "end_time": "2026-03-12T17:18:53.197697",
+      "duration_seconds": 0.076592,
+      "metrics": {}
+    },
+    {
+      "stage_name": "QualityMetricsStage",
+      "status": "SUCCESS",
+      "start_time": "2026-03-12T17:18:53.198554",
+      "end_time": "2026-03-12T17:18:53.606582",
+      "duration_seconds": 0.408028,
+      "metrics": {}
+    },
+    {
+      "stage_name": "BronzeWriterStage",
+      "status": "FAILED",
+      "start_time": "2026-03-12T17:18:53.607252",
+      "end_time": "2026-03-12T17:19:09.361816",
+      "duration_seconds": 15.754564,
+      "metrics": {},
+      "error": "[DELTA_PARTITION_COLUMN_NOT_FOUND] Partition column `ingestion_date` not found in schema [id, customer_name, product_name, amount, updated_at, load_timestamp, job_id]"
+    }
+  ],
+  "error": "[DELTA_PARTITION_COLUMN_NOT_FOUND] Partition column `ingestion_date` not found in schema [id, customer_name, product_name, amount, updated_at, load_timestamp, job_id]"
+}

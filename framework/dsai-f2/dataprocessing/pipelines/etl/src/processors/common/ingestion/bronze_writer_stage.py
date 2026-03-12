@@ -10,47 +10,79 @@ class BronzeWriterStage(BaseStage):
     """
     Writes the current DataFrame to the Bronze zone as-is.
     Params:
-        path (str): Target directory in the data lake.
+        path (str): Target path relative to connection base_path.
         save_mode (str): 'append' or 'overwrite'. Default: 'append'.
     """
     def execute(self, df: DataFrame) -> DataFrame:
         if df is None:
             self.logger.error("❌ No data to write to Bronze.")
             return None
-            
+
         target_config = self.context.config.get("target", {})
-        
-        path = target_config.get("path") or self.params.get("path")
-        
-        if not path:
-            raise ValueError("BronzeWriterStage requires 'path' configuration")
-        
-        save_mode = target_config.get("write_options", {}).get("mode") or self.params.get("save_mode", "append")
-        
-        # Prepend base directory for the target if defined in connection, currently assuming path is relative to bucket
-        # Alternatively, we just use the raw connection details if needed but for delta/parquet write we can just pass the path.
-        # Actually wait, let's get connection details to see if we need a full URI
+
+        # ── Resolve path against connection base_path ──────────────
+        relative_path = target_config.get("path") or self.params.get("path")
+
+        if not relative_path:
+            raise ValueError("BronzeWriterStage requires 'path' in target config")
+
         conn_name = target_config.get("connection") or self.params.get("connection")
+
         if conn_name:
             conn = self.context.get_connection(conn_name)
-            # Assuming conn.get_connection() gives some base path or S3 details
-            # Local connection returns a config object usually, wait let's just use the path assuming standard mount or local path for now.
-            try:
-                conn_config = conn.get_connection()
-                if "base_path" in conn_config:
-                    base_path = conn_config["base_path"]
-                    # handle windows paths if necessary, assuming /
-                    import os
-                    path = os.path.join(base_path, path).replace("\\", "/")
-            except Exception as e:
-                self.logger.warning(f"Could not fetch connection details for {conn_name}: {e}")
-        
-        self.logger.info(f"💾 Bronze Writer: Saving raw data to {path}")
-        
-        format_type = target_config.get("format", "parquet")
-        
-        # Saving as the target format
-        df.write.mode(save_mode).format(format_type).save(path)
-        
-        # Return df so the pipeline can continue to Cleaning/Transformation
+            print(f"[DEBUG] conn type: {type(conn)}")
+            print(f"[DEBUG] conn attrs: {dir(conn)}")
+            print(f"[DEBUG] has base_path: {hasattr(conn, 'base_path')}")
+            print(f"[DEBUG] has resolve_path: {hasattr(conn, 'resolve_path')}")
+
+            # ✅ Use resolve_path() — base_path is an attribute not in connect() dict
+            if hasattr(conn, "resolve_path"):
+                full_path = conn.resolve_path(relative_path)
+                self.logger.info(
+                    f"🔗 Resolved path via connection '{conn_name}': "
+                    f"{relative_path} → {full_path}"
+                )
+            elif hasattr(conn, "base_path") and conn.base_path:
+                # Fallback — manual join if resolve_path not available
+                base = conn.base_path.rstrip("/")
+                rel  = relative_path.lstrip("/")
+                full_path = f"{base}/{rel}"
+                self.logger.info(
+                    f"🔗 Joined base_path + path: {full_path}"
+                )
+            else:
+                # Local connection or no base_path — use path as-is
+                full_path = relative_path
+                self.logger.warning(
+                    f"⚠️  No base_path on connection '{conn_name}' — "
+                    f"using raw path: {full_path}"
+                )
+        else:
+            full_path = relative_path
+            self.logger.warning(f"⚠️  No connection configured — using raw path: {full_path}")
+
+        # ── Write options ───────────────────────────────────────────
+        write_options = target_config.get("write_options", {})
+        save_mode     = write_options.get("mode") or self.params.get("save_mode", "append")
+        format_type   = target_config.get("format", "delta")
+        partition_by  = write_options.get("partition_by", [])
+        merge_schema  = write_options.get("merge_schema", True)
+
+        self.logger.info(
+            f"💾 Bronze Writer: Saving to {full_path} "
+            f"[format={format_type}, mode={save_mode}]"
+        )
+
+        # ── Execute write ───────────────────────────────────────────
+        writer = df.write.mode(save_mode).format(format_type)
+
+        if merge_schema:
+            writer = writer.option("mergeSchema", "true")
+
+        if partition_by:
+            writer = writer.partitionBy(*partition_by)
+
+        writer.save(full_path)
+
+        self.logger.info(f"✅ Bronze write complete → {full_path}")
         return df

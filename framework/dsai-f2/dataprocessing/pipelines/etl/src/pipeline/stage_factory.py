@@ -14,7 +14,7 @@ class StageFactory:
     """
     
     @staticmethod
-    def create_stage(stage_type: str, stage_context: Any):
+    def create_stage(stage_type: str, stage_context: Any,inline_params=None):
         """
         Create a stage instance with configuration and context.
         
@@ -42,6 +42,10 @@ class StageFactory:
         #     columns: ["age", "salary"]
         #     value: 0
         stage_params = full_config.get("stage_params", {}).get(stage_type, {})
+
+        if inline_params:
+            logger.debug(f"Inline params detected for {stage_type}: {inline_params}")
+            stage_params.update(inline_params)
 
         # 4. Instantiate (Injection)
         # Every stage gets its local params and the global context

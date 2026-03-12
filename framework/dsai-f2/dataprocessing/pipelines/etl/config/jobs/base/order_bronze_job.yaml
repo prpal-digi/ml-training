@@ -35,7 +35,7 @@ source:
 target:
   connection: raw_data_s3
   format: delta
-  path: bronze/orders
+  path: orders
 
   write_options:
     mode: append

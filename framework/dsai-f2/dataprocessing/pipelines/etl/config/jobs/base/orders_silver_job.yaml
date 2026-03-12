@@ -4,23 +4,19 @@ connections_config: config/connections/connections.yaml
 
 connections:
   - raw_data_s3
+  - silver_data_s3
 
 source:
   type: file
   connection: raw_data_s3
-  path: bronze/orders
-  format: parquet
+  path: orders
+  format: delta
 
-pipeline:
-  stages:
-    - bronze_reader
-    - null_handler
-    - duplicate_removal
-    - silver_writer
+pipeline: structured_silver_pipeline
 
 target:
-  connection: raw_data_s3
-  path: silver/orders_clean
-  format: parquet
+  connection: silver_data_s3
+  path: orders_clean
+  format: delta
   write_options:
     mode: overwrite

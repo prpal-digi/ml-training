@@ -44,6 +44,7 @@ from .pipeline.pipeline_builder import PipelineBuilder     # noqa: E402
 from .utils.logger import get_logger                       # noqa: E402
 from common.core.interfaces.job_context import JobContext  # noqa: E402
 from common.engine.implementations.spark.spark_engine import SparkEngine
+from common.core.utils.config_loader import ConfigLoader as CommonConfigLoader
 
 # Initialize Logger
 logger = get_logger("ETL_Launcher")
@@ -55,8 +56,8 @@ def load_processors():
     before the PipelineBuilder starts.
     """
     # Root path of the processors directory
-    base_path = os.path.dirname(__file__)
-    processors_path = os.path.join(base_path, "processors")
+    base_path = os.path.dirname(__file__) #src
+    processors_path = os.path.join(base_path, "processors") #src/processors
     
     logger.info("Discovering and registering processors...")
     
@@ -108,6 +109,7 @@ def main():
         logger.info("Loading and merging configurations...")
         config_loader = ConfigLoader() 
         full_config = config_loader.load_config(args.env, job_key)
+        print(full_config,"full config 📄")
 
         job_context = JobContext(
             job_id=full_config["run_metadata"].get("job_id", job_key),
@@ -123,8 +125,9 @@ def main():
         # Configured based on the merged environment and job requirements
         
         logger.info("Initializing Spark Engine...")
-
-        engine = SparkEngine()
+        spark_config_path = CommonConfigLoader.get_spark_config_path()
+        logger.info(f"Spark config path: {spark_config_path}")
+        engine = SparkEngine(config_path=spark_config_path)
         engine.initialize()
 
         # 5. Create Runtime Context

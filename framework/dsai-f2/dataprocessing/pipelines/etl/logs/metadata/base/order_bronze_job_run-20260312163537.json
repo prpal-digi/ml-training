@@ -1,0 +1,42 @@
+{
+  "run_id": "run-20260312163537",
+  "job_name": "base/order_bronze_job",
+  "status": "SUCCESS",
+  "start_time": "2026-03-12T16:35:37.350300",
+  "end_time": "2026-03-12T16:35:52.619764",
+  "duration_seconds": 15.269464,
+  "stages": [
+    {
+      "stage_name": "JdbcIngestionStage",
+      "status": "SUCCESS",
+      "start_time": "2026-03-12T16:35:37.352381",
+      "end_time": "2026-03-12T16:35:43.387360",
+      "duration_seconds": 6.034979,
+      "metrics": {}
+    },
+    {
+      "stage_name": "AuditColumnStage",
+      "status": "SUCCESS",
+      "start_time": "2026-03-12T16:35:43.387826",
+      "end_time": "2026-03-12T16:35:43.450175",
+      "duration_seconds": 0.062349,
+      "metrics": {}
+    },
+    {
+      "stage_name": "QualityMetricsStage",
+      "status": "SUCCESS",
+      "start_time": "2026-03-12T16:35:43.450629",
+      "end_time": "2026-03-12T16:35:43.690547",
+      "duration_seconds": 0.239918,
+      "metrics": {}
+    },
+    {
+      "stage_name": "BronzeWriterStage",
+      "status": "SUCCESS",
+      "start_time": "2026-03-12T16:35:43.690899",
+      "end_time": "2026-03-12T16:35:52.619249",
+      "duration_seconds": 8.92835,
+      "metrics": {}
+    }
+  ]
+}
