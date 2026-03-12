@@ -59,33 +59,8 @@ class SparkSessionFactory:
         spark_conf.setMaster(config.master)
         
         # 2. Package Management dependencies
-        packages = []
-        user_packages = config.packages or []
-        
-        # Add user-defined packages first
-        packages.extend(user_packages)
-
-        # Helper to check if package is already included
-        def has_package(keyword: str) -> bool:
-            return any(keyword in p for p in packages)
-
-        if config.enable_delta and not has_package("io.delta"):
-            packages.append(config.maven_coordinates.get("delta", "io.delta:delta-spark_2.12:3.2.0"))
-            
-        if config.enable_kafka and not has_package("spark-sql-kafka"):
-            packages.append(config.maven_coordinates.get("kafka", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0"))
-            
-        if config.enable_s3a and not has_package("hadoop-aws"):
-            # Need hadoop-aws for S3A filesystem support
-            packages.append(config.maven_coordinates.get("aws_bundle", "org.apache.hadoop:hadoop-aws:3.3.4"))
-            
-        if not has_package("mysql"):
-            packages.append(config.maven_coordinates.get("mysql", "com.mysql:mysql-connector-j:8.0.33"))
-            
-        if packages:
-            # Deduplicate packages
-            unique_packages = list(dict.fromkeys(packages))
-            full_packages = ",".join(unique_packages)
+        full_packages = config.build_packages()
+        if full_packages:
             logger.info(f"Injecting Spark Packages: {full_packages}")
             spark_conf.set("spark.jars.packages", full_packages)
             
@@ -117,6 +92,8 @@ class SparkSessionFactory:
             # Performance tuning for S3
             spark_conf.set("spark.hadoop.fs.s3a.fast.upload", "true")
             spark_conf.set("spark.hadoop.fs.s3a.committer.name", "directory") # Magic committer is usually better for HDFS/S3 but directory is safer broadly
+            # CRITICAL FOR OZONE: Disable multi-object delete, as Ozone S3 Gateway struggles with it causing Delta writes to hang
+            spark_conf.set("spark.hadoop.fs.s3a.multiobjectdelete.enable", "false")
             
         # 5. User additional overrides
         for key, value in config.extra_configs.items():

@@ -29,7 +29,7 @@ class ConnectionFactory:
         Load connector configuration once at startup.
         """
         if cls._config is None:
-            with open(config_path, "r") as f:
+            with open(config_path, "r", encoding="utf-8") as f:
                 cls._config = yaml.safe_load(f)
 
     @classmethod
