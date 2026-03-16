@@ -2,22 +2,52 @@ import grpc
 import logging
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
-
+import time
 from app.proto import vision_pb2
 from app.proto import vision_pb2_grpc
 from app.services.vision_service import extract_text_from_file, extract_text_from_url
 from app.config.constants import GRPC_HOST, GRPC_PORT
-
+from otel import setup_otel, get_tracer,get_meter
+setup_otel("topic-agent")
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - Vision - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+tracer = get_tracer(__name__)
+meter  = get_meter(__name__)
 
+# ✅ Define histogram once at module level — records response time distribution
+request_duration = meter.create_histogram(
+    name="grpc.server.duration",
+    description="gRPC request duration in milliseconds",
+    unit="ms"
+)
+
+# ✅ Optional — count total requests
+request_counter = meter.create_counter(
+    name="grpc.server.requests.total",
+    description="Total number of gRPC requests received"
+)
+
+# ✅ Define histogram once at module level — records response time distribution
+request_duration = meter.create_histogram(
+    name="grpc.server.duration",
+    description="gRPC request duration in milliseconds",
+    unit="ms"
+)
+
+# ✅ Optional — count total requests
+request_counter = meter.create_counter(
+    name="grpc.server.requests.total",
+    description="Total number of gRPC requests received"
+)
 
 class VisionService(vision_pb2_grpc.VisionServiceServicer):
 
     def ExtractText(self, request, context):
+        start = time.time()
+
         logger.info(f"[➡️ Vision] Request ID: {request.correlation_id}")
 
         # ✅ Extract file_path from metadata.files.filepath
@@ -43,7 +73,8 @@ class VisionService(vision_pb2_grpc.VisionServiceServicer):
                  extracted_text, file_type = extract_text_from_url(file_path)
             else:
                 extracted_text, file_type = extract_text_from_file(file_path)
-
+            logger.info(request_duration.record((time.time() - start) * 1000,
+             {"method": "Vision", "status": "success"}))
             logger.info(f"[✅ Vision] Extracted {len(extracted_text)} chars | type: {file_type}")
 
             return vision_pb2.VisionResponse(

@@ -2,6 +2,7 @@ import grpc
 import logging
 from concurrent.futures import ThreadPoolExecutor
 from google.protobuf.struct_pb2 import Struct
+import time
 
 from types import SimpleNamespace
 
@@ -9,17 +10,43 @@ from app.proto import anomaly_pb2
 from app.proto import anomaly_pb2_grpc
 from app.agents.inference import run_anomaly_model
 from app.config.config import ANOMALY_MODEL_CONFIG
-
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - Anomaly - %(levelname)s - %(message)s'
-)
+from otel import setup_otel, get_tracer,get_meter
+setup_otel("anamoly-agent")
 logger = logging.getLogger(__name__)
 
+tracer = get_tracer(__name__)
+meter  = get_meter(__name__)
+# ✅ Define histogram once at module level — records response time distribution
+request_duration = meter.create_histogram(
+    name="grpc.server.duration",
+    description="gRPC request duration in milliseconds",
+    unit="ms"
+)
+
+# ✅ Optional — count total requests
+request_counter = meter.create_counter(
+    name="grpc.server.requests.total",
+    description="Total number of gRPC requests received"
+)
+
+# ✅ Define histogram once at module level — records response time distribution
+request_duration = meter.create_histogram(
+    name="grpc.server.duration",
+    description="gRPC request duration in milliseconds",
+    unit="ms"
+)
+
+# ✅ Optional — count total requests
+request_counter = meter.create_counter(
+    name="grpc.server.requests.total",
+    description="Total number of gRPC requests received"
+)
 
 class AnomalyService(anomaly_pb2_grpc.AnomalyServiceServicer):
+    
 
     def DetectAnomaly(self, request, context):
+        start = time.time()
         logger.info(f"[➡️ Anomaly] Request ID: {request.correlation_id}")
 
         try:
@@ -65,7 +92,8 @@ class AnomalyService(anomaly_pb2_grpc.AnomalyServiceServicer):
                 anomaly_score=float(detection_result["anomaly_score"]),
                 details=details_struct
             )
-
+            logger.info(request_duration.record((time.time() - start) * 1000,
+             {"method": "Anomaly", "status": "success"}))
             logger.info(f"[✅ Anomaly] is_anomaly={response.is_anomaly} | score={response.anomaly_score:.4f}")
             return response
 

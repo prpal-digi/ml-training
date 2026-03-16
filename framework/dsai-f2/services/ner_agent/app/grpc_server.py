@@ -1,19 +1,36 @@
 import grpc
 from concurrent import futures
 import logging
+import time
 
 from app.proto import ner_pb2
 from app.proto import ner_pb2_grpc
 from app.streams.inference import run_ner_inference
 from app.config.config import NER_MODEL_CONFIG
-
+from otel import setup_otel, get_tracer,get_meter
+setup_otel("ner-agent")
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+tracer = get_tracer(__name__)
+meter  = get_meter(__name__)
+# ✅ Define histogram once at module level — records response time distribution
+request_duration = meter.create_histogram(
+    name="grpc.server.duration",
+    description="gRPC request duration in milliseconds",
+    unit="ms"
+)
+
+# ✅ Optional — count total requests
+request_counter = meter.create_counter(
+    name="grpc.server.requests.total",
+    description="Total number of gRPC requests received"
+)
 
 class NERService(ner_pb2_grpc.NERServiceServicer):
 
     async def ExtractEntities(self, request, context):
+        start = time.time()
         logger.info(f"[➡️ NER] Received request for ID: {request.correlation_id}")
 
         try:
@@ -38,7 +55,8 @@ class NERService(ner_pb2_grpc.NERServiceServicer):
                                 score=1.0
                             )
                         )
-
+            logger.info(request_duration.record((time.time() - start) * 1000,
+             {"method": "NER", "status": "success"}))
             logger.info(f"[✅ NER] Extracted {len(extracted_entities)} entities for ID: {request.correlation_id}")
 
             response = ner_pb2.EntityOutput(

@@ -12,6 +12,12 @@ from config.constants import NER_SERVICE_HOST, NER_SERVICE_PORT,KAFKA_BOOTSTRAP,
 from config.constants import VISION_SERVICE_HOST, VISION_SERVICE_PORT, ANOMALY_SERVICE_HOST,ANOMALY_SERVICE_PORT
 import sys
 import os
+from otel import setup_otel, get_tracer,get_meter
+setup_otel("flink-agent")
+logger = logging.getLogger(__name__)
+
+tracer = get_tracer(__name__)
+meter  = get_meter(__name__) 
 
 # Add current directory to path
 current_dir = os.path.dirname(os.path.abspath(__file__))

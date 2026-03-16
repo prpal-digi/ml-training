@@ -12,6 +12,39 @@ import aiohttp
 import logging
 from kafka import KafkaConsumer, KafkaProducer
 from fastapi import FastAPI
+import time
+from otel import setup_otel, get_tracer,get_meter
+setup_otel("router-agent")
+logger = logging.getLogger(__name__)
+
+tracer = get_tracer(__name__)
+meter  = get_meter(__name__)
+
+# ✅ Define histogram once at module level — records response time distribution
+request_duration = meter.create_histogram(
+    name="grpc.server.duration",
+    description="gRPC request duration in milliseconds",
+    unit="ms"
+)
+
+# ✅ Optional — count total requests
+request_counter = meter.create_counter(
+    name="grpc.server.requests.total",
+    description="Total number of gRPC requests received"
+)
+
+# ✅ Define histogram once at module level — records response time distribution
+request_duration = meter.create_histogram(
+    name="grpc.server.duration",
+    description="gRPC request duration in milliseconds",
+    unit="ms"
+)
+
+# ✅ Optional — count total requests
+request_counter = meter.create_counter(
+    name="grpc.server.requests.total",
+    description="Total number of gRPC requests received"
+)
 
 from config.constants import KAFKA_BOOTSTRAP,PROCESSING_TOPIC,OUTPUT_TOPIC,RAG_URL,API_URL,CUSTOM_URL,ROUTING_MAP
 
@@ -86,6 +119,8 @@ class OrchestrationRouter:
             return {"status": "failed", "agent": agent_name, "error": str(e)}
 
     async def route_event(self, event: dict) -> dict:
+        start = time.time()
+
         logger.info("="*70)
         logger.info("🔀 ROUTER PROCESSING START")
         logger.info("="*70)
@@ -157,7 +192,8 @@ class OrchestrationRouter:
             "user_roles":     user_roles,
             "metadata":       updated_metadata
         }
-
+        logger.info(request_duration.record((time.time() - start) * 1000,
+             {"method": "router", "status": "success"}))
         logger.info("✅ ROUTER PROCESSING COMPLETE")
         logger.info(f"🎯 Agents called: {target_agents}")
         logger.info(f"📊 Successful: {len(final_results)}/{len(target_agents)}")

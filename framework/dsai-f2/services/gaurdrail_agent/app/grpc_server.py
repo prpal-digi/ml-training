@@ -1,22 +1,51 @@
 import grpc
 from concurrent import futures
 import logging
+import time
 
 from app.proto import guardrail_pb2
 from app.proto import guardrail_pb2_grpc
 from app.gaurdrail.pipeline import GuardrailsPipeline
 from google.protobuf.struct_pb2 import Struct
-
+from otel import setup_otel, get_tracer,get_meter
+setup_otel("gaurdrail-agent")
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Initialize once at startup — same as FastAPI does
 pipeline = GuardrailsPipeline()
+tracer = get_tracer(__name__)
+meter  = get_meter(__name__)
+# ✅ Define histogram once at module level — records response time distribution
+request_duration = meter.create_histogram(
+    name="grpc.server.duration",
+    description="gRPC request duration in milliseconds",
+    unit="ms"
+)
 
+# ✅ Optional — count total requests
+request_counter = meter.create_counter(
+    name="grpc.server.requests.total",
+    description="Total number of gRPC requests received"
+)
 
+# ✅ Define histogram once at module level — records response time distribution
+request_duration = meter.create_histogram(
+    name="grpc.server.duration",
+    description="gRPC request duration in milliseconds",
+    unit="ms"
+)
+
+# ✅ Optional — count total requests
+request_counter = meter.create_counter(
+    name="grpc.server.requests.total",
+    description="Total number of gRPC requests received"
+)
 class GuardrailService(guardrail_pb2_grpc.GuardrailServiceServicer):
 
     async def CheckGuardrails(self, request, context):
+        start = time.time()
+
         logger.info(f"[➡️ Guardrail] Received request for ID: {request.correlation_id}")
 
         try:
@@ -69,7 +98,8 @@ class GuardrailService(guardrail_pb2_grpc.GuardrailServiceServicer):
                 blocked_by=result.get("blocked_by") or "",
                 llm_info=llm_info
             )
-
+            logger.info(request_duration.record((time.time() - start) * 1000,
+             {"method": "Guardrail", "status": "success"}))
             logger.info(f"[✅ Guardrail] allowed={response.allowed} for ID: {request.correlation_id}")
             return response
 

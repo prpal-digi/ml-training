@@ -13,6 +13,41 @@ import logging
 from fastapi import FastAPI
 import sys
 from pathlib import Path
+from otel import setup_otel, get_tracer,get_meter
+import time
+setup_otel("kafka-agent")
+logger = logging.getLogger(__name__)
+
+tracer = get_tracer(__name__)
+meter  = get_meter(__name__)
+
+
+# ✅ Define histogram once at module level — records response time distribution
+request_duration = meter.create_histogram(
+    name="grpc.server.duration",
+    description="gRPC request duration in milliseconds",
+    unit="ms"
+)
+
+# ✅ Optional — count total requests
+request_counter = meter.create_counter(
+    name="grpc.server.requests.total",
+    description="Total number of gRPC requests received"
+)
+
+# ✅ Define histogram once at module level — records response time distribution
+request_duration = meter.create_histogram(
+    name="grpc.server.duration",
+    description="gRPC request duration in milliseconds",
+    unit="ms"
+)
+
+# ✅ Optional — count total requests
+request_counter = meter.create_counter(
+    name="grpc.server.requests.total",
+    description="Total number of gRPC requests received"
+)
+
 
 # Ensure app directory is in path
 app_dir = Path(__file__).parent
@@ -149,6 +184,8 @@ async def wait_for_response(correlation_id: str, timeout: int = 30):
 
 @app.post("/send")
 async def send_to_kafka(event: flink_object.FlinkEvent):
+    start = time.time()
+
     if producer is None:
         raise HTTPException(
             status_code=503,
@@ -197,7 +234,8 @@ async def send_to_kafka(event: flink_object.FlinkEvent):
         producer.flush()
 
         response = await wait_for_response(correlation_id)
-
+        logger.info(request_duration.record((time.time() - start) * 1000,
+             {"method": "kafka", "status": "success"}))
         return response if response else {"error": "No response from Flink"}
 
     except Exception as e:
