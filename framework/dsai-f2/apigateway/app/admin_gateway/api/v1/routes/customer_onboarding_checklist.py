@@ -18,6 +18,11 @@ from app.admin_gateway.api.v1.services.customer_onboarding_checklist_service imp
 router = APIRouter()
 
 
+# ──────────────────────────────────────────────
+# GET /customer-onboarding-checklist/{customer_id}
+# Fetch all onboarding checklist rows for a specific customer.
+# Access: SUPER_ADMIN (any customer) | CUSTOMER_ADMIN (own customer only)
+# ──────────────────────────────────────────────
 @router.get("/{customer_id}", response_model=List[CustomerChecklistItemResponse])
 def get_customer_checklist(
     customer_id: int,
@@ -27,20 +32,26 @@ def get_customer_checklist(
     return get_customer_checklists_service(db, customer_id, current_user)
 
 
+# ──────────────────────────────────────────────
+# PUT /customer-onboarding-checklist/{customer_id}
+# Bulk update onboarding checklist rows for a specific customer.
+# Each item in the payload corresponds to one existing row matched by checklist_id.
+# Access: SUPER_ADMIN (any customer) | CUSTOMER_ADMIN (own customer only)
+# Payload example:
+# {
+#     "items": [
+#         { "checklist_id": 1, "status": "COMPLETED", "completion_percentage": 100 },
+#         { "checklist_id": 2, "status": "PENDING", "completion_percentage": 50 },
+#         { "checklist_id": 3, "status": "COMPLETED", "completion_percentage": 100 },
+#         { "checklist_id": 4, "status": "PENDING", "completion_percentage": 25 }
+#     ]
+# }
+# Returns: total updated_count and the list of updated row objects
+# ──────────────────────────────────────────────
 @router.put("/{customer_id}", response_model=CustomerChecklistBulkResponse)
 def update_customer_checklist(
     customer_id: int,
     data: CustomerChecklistBulkUpdate,
-
-    # {
-    #     "items": [
-    #         { "checklist_id": 1, "status": "COMPLETED", "completion_percentage": 100 },
-    #         { "checklist_id": 2, "status": "PENDING", "completion_percentage": 50 },
-    #         { "checklist_id": 3, "status": "COMPLETED", "completion_percentage": 100 },
-    #         { "checklist_id": 4, "status": "PENDING", "completion_percentage": 25 }
-    #     ]
-    # }
-    
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
@@ -49,3 +60,5 @@ def update_customer_checklist(
         "updated_count": len(updated_rows),
         "items": updated_rows
     }
+
+    

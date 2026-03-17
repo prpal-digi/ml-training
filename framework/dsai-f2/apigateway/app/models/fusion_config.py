@@ -20,6 +20,6 @@ class FusionConfig(Base):
 
     # Relationships
     customer               = relationship("Customer",          back_populates="fusion_configs")
-    idp_configs            = relationship("IDPConfig",         back_populates="fusion_config")
-    service_enablements    = relationship("ServiceEnablement", back_populates="fusion_config")
+    idp_configs            = relationship("IdpConfig",         back_populates="fusion_config")
+    services               = relationship("ServiceEnablement", back_populates="fusion_config")
     data_models            = relationship("DataModel",         back_populates="fusion_config")

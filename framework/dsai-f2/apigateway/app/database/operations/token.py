@@ -3,11 +3,12 @@ from datetime import datetime, timedelta
 from app.models.user_token import UserToken
 from app.config.settings import get_settings
 
+settings = get_settings()
 
 def store_user_token(db: Session, user_id: int, token: str):
 
     expiration_time = datetime.utcnow() + timedelta(
-        minutes= get_settings.ACCESS_TOKEN_EXPIRE_MINUTES
+        minutes= settings.ACCESS_TOKEN_EXPIRE_MINUTES
     )
 
     # Check if token already exists for this user
