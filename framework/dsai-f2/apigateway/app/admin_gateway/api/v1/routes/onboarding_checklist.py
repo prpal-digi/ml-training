@@ -19,6 +19,13 @@ from app.admin_gateway.api.v1.services.onboarding_checklist_service import (
 router = APIRouter()
 
 
+# ──────────────────────────────────────────────
+# GET /onboarding-checklist/
+# Fetch all master onboarding checklist items.
+# These are the template rows seeded by admin,
+# used to auto-populate customer_onboarding_checklist on customer registration.
+# Access: SUPER_ADMIN only
+# ──────────────────────────────────────────────
 @router.get("/", response_model=List[OnboardingChecklistResponse])
 def get_all(
     db: Session = Depends(get_db),
@@ -27,6 +34,11 @@ def get_all(
     return get_all_checklists_service(db, current_user)
 
 
+# ──────────────────────────────────────────────
+# GET /onboarding-checklist/{checklist_id}
+# Fetch a single master onboarding checklist item by its ID.
+# Access: SUPER_ADMIN only
+# ──────────────────────────────────────────────
 @router.get("/{checklist_id}", response_model=OnboardingChecklistResponse)
 def get_one(
     checklist_id: int,
@@ -36,6 +48,12 @@ def get_one(
     return get_checklist_service(db, checklist_id, current_user)
 
 
+# ──────────────────────────────────────────────
+# PUT /onboarding-checklist/{checklist_id}
+# Update a master onboarding checklist item (name, description, category, is_mandatory).
+# Changes here do NOT affect already-assigned customer checklist rows.
+# Access: SUPER_ADMIN only
+# ──────────────────────────────────────────────
 @router.put("/{checklist_id}", response_model=OnboardingChecklistResponse)
 def update(
     checklist_id: int,
@@ -46,6 +64,11 @@ def update(
     return update_checklist_service(db, checklist_id, data, current_user)
 
 
+# ──────────────────────────────────────────────
+# DELETE /onboarding-checklist/{checklist_id}
+# Delete a master onboarding checklist item by its ID.
+# Access: SUPER_ADMIN only
+# ──────────────────────────────────────────────
 @router.delete("/{checklist_id}")
 def delete(
     checklist_id: int,

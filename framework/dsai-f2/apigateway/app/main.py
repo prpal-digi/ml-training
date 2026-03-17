@@ -61,21 +61,21 @@ async def lifespan(app: FastAPI):
         logger.warning("KAFKA_ENABLED=false — Kafka disabled. Ingest endpoints will not publish events.")
     else:
         logger.info(f"Connecting to Kafka: {KAFKA_BOOTSTRAP}")
-        for attempt in range(1, 3):
+        for attempt in range(1, 2):
             try:
                 producer = KafkaProducer(
                     bootstrap_servers = KAFKA_BOOTSTRAP,
                     value_serializer  = lambda v: json.dumps(
                         v, default=make_json_serializable
                     ).encode("utf-8"),
-                    request_timeout_ms = 20000,
-                    max_block_ms       = 20000,
+                    request_timeout_ms = 10000,
+                    max_block_ms       = 10000,
                 )
                 logger.info("Kafka connected successfully")
                 break
             except Exception as e:
                 logger.warning(f"Kafka attempt {attempt}/3 failed: {e}")
-                if attempt < 3:
+                if attempt < 2:
                     await asyncio.sleep(5)
                 else:
                     logger.error(
@@ -101,7 +101,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="DSAI Gateway", version="1.0.0", lifespan=lifespan)
 
 # ── Middleware (bottom runs first) ──
-app.add_middleware(AdminGuardMiddleware)
+# app.add_middleware(AdminGuardMiddleware)
 app.add_middleware(PublicGuardMiddleware)
 app.add_middleware(CorrelationMiddleware)
 

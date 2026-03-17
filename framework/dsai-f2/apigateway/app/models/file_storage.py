@@ -28,4 +28,4 @@ class FileStorage(Base):
 
     # Relationships
     customer  = relationship("Customer", back_populates="file_uploads")
-    uploader  = relationship("User",     back_populates="file_uploads")
+    # uploader  = relationship("User",     back_populates="file_uploads")
