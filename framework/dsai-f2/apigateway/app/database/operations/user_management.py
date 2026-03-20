@@ -140,7 +140,7 @@ def create_account(
             username=data.username,
             password_hash=hashed_password,
             email=data.email,
-            status="ACTIVE"
+            status=data.status
         )
 
         db.add(new_user)
