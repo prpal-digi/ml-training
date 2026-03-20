@@ -5,7 +5,10 @@ from contextlib import asynccontextmanager
 from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from kafka import KafkaProducer
+
+from app.config.settings import get_settings
 
 # Admin routes
 from app.admin_gateway.api.v1.routes import (
@@ -99,6 +102,21 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="DSAI Gateway", version="1.0.0", lifespan=lifespan)
+
+
+# ──────────────────────────────────────────────
+# CORS Configuration
+# Reads allowed origins from settings/env.
+# In development: allows all origins ("*")
+# In production:  restrict to specific frontend domains
+# ──────────────────────────────────────────────
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins= get_settings().ALLOWED_ORIGINS,   # e.g. ["http://localhost:3000", "https://yourdomain.com"]
+    allow_credentials=True,                    # allows cookies / auth headers
+    allow_methods=["*"],                       # allows GET, POST, PUT, DELETE, etc.
+    allow_headers=["*"],                       # allows Authorization, Content-Type, etc.
+)
 
 # ── Middleware (bottom runs first) ──
 # app.add_middleware(AdminGuardMiddleware)

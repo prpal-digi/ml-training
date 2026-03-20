@@ -1,4 +1,5 @@
 from functools import lru_cache
+from typing import List
 from pydantic_settings import BaseSettings
 
 
@@ -9,6 +10,9 @@ class Settings(BaseSettings):
 
     # Environment
     ENVIRONMENT: str = "DEV"
+
+    # CORS
+    ALLOWED_ORIGINS: List[str] = ["*"]   # Override in .env for production
 
     # Kafka
     KAFKA_BOOTSTRAP_SERVERS: str  = "kafka:9092"

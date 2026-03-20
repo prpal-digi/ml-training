@@ -18,6 +18,7 @@ class CreateUserRequest(BaseModel):
     username: str
     password: str
     email: EmailStr
+    active: str
 
     # Required only if creating CUSTOMER
     customer_id: Optional[str] = None
