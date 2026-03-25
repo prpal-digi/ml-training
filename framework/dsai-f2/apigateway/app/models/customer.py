@@ -22,11 +22,11 @@ class Customer(Base):
 
     # Relationships
     users                    = relationship("User",                  back_populates="customer")
-    licenses                 = relationship("License",               back_populates="customer")
+    licenses                 = relationship("Licenses",              back_populates="customer")
     storage_provider_configs = relationship("StorageProviderConfig", back_populates="customer")
     file_uploads             = relationship("FileStorage",           back_populates="customer")
     fusion_configs           = relationship("FusionConfig",          back_populates="customer")
     ai_model_keys            = relationship("AIModelKey",            back_populates="customer")
     tools_integrations       = relationship("ToolsIntegration",      back_populates="customer")
-    file_upload_policies     = relationship("FileUploadPolicy",      back_populates="customer")
+    file_upload_policies     = relationship("fileUploadPolicies",    back_populates="customer")
     onboarding_checklists    = relationship("CustomerOnboardingChecklist", back_populates="customer")
