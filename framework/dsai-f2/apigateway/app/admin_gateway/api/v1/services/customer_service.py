@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 from fastapi import HTTPException
 
 from app.schemas.admin.customer import CustomerCreate
-from app.database.operations.customer import register_customer
+from app.database.operations.customer import register_customer, get_all_customer
 
 
 def register_new_customer(db: Session, customer: CustomerCreate):
@@ -16,3 +16,16 @@ def register_new_customer(db: Session, customer: CustomerCreate):
         raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+def get_all_customer_service(db: Session):
+
+    try:
+        return get_all_customer(db)
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+    
+
+
+

@@ -61,7 +61,7 @@ settings = get_settings()
 
 def create_access_token(data: dict) -> str:
     payload = data.copy()
-    expire  = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    expire  = datetime.now(timezone.utc) + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES*48)
     payload.update({"exp": expire, "type": "access"})
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.ALGORITHM)
 

@@ -16,7 +16,7 @@ from app.admin_gateway.api.v1.services.fusion_config_service import (
 router = APIRouter()
 
 
-@router.post("/", response_model=FusionConfigResponse)
+@router.post("/", response_model= FusionConfigResponse)
 def create(
     data: FusionConfigCreate,
     db: Session = Depends(get_db),
@@ -34,12 +34,12 @@ def get_one(
     return get_fusion_config_service(db, fusion_config_id)
 
 
-@router.get("/", response_model=list[FusionConfigResponse])
+@router.get("/get-fusion-by-customer-id/{customer_id}", response_model=list[FusionConfigResponse])
 def get_all(
+    customer_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user),
 ):
-    return get_all_fusion_configs_service(db)
+    return get_all_fusion_configs_service(db, customer_id)
 
 
 @router.put("/{fusion_config_id}", response_model=FusionConfigResponse)

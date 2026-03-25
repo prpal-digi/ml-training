@@ -1,5 +1,6 @@
 from pydantic import BaseModel, EmailStr
 from enum import Enum
+from datetime import datetime
 from typing import Optional
 
 
@@ -7,6 +8,7 @@ from typing import Optional
 class CustomerStatus(str, Enum):
     ACTIVE = "ACTIVE"
     INACTIVE = "INACTIVE"
+    SUSPENDED = "SUSPENDED"
 
 
 class CustomerCreate(BaseModel):
@@ -39,3 +41,17 @@ class CustomerResponse(BaseModel):
 
     class Config:
         from_attributes = True  # Needed for SQLAlchemy model
+
+class GetAllCustomerResponse(BaseModel):
+    customer_id: int
+    customer_code: str
+    customer_name: str
+    contact_email: Optional[str] = None
+    contact_address: Optional[str] = None
+    contact_phone: Optional[str] = None
+    status: Optional[CustomerStatus] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True

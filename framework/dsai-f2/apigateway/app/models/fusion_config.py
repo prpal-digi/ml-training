@@ -1,7 +1,7 @@
 """
 Maps to: fusion_config table
 """
-from sqlalchemy import Column, BigInteger, Boolean, Enum, TIMESTAMP, ForeignKey
+from sqlalchemy import Column, String, BigInteger, Boolean, Enum, TIMESTAMP, ForeignKey
 from sqlalchemy.sql import func
 from sqlalchemy.orm import relationship
 from app.database.base import Base
@@ -12,6 +12,7 @@ class FusionConfig(Base):
 
     fusion_config_id       = Column(BigInteger, primary_key=True, autoincrement=True)
     customer_id            = Column(BigInteger, ForeignKey("customers.customer_id"), nullable=True)
+    fusion_name            = Column(String(255), nullable=False)
     external_auth_required = Column(Boolean, default=False)
     environment            = Column(Enum("DEV", "QA", "PROD"), nullable=True)
     status                 = Column(Enum("ACTIVE", "INACTIVE"), default="ACTIVE")

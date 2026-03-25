@@ -3,10 +3,11 @@ from typing import Optional
 
 
 class FusionConfigCreate(BaseModel):
+    fusion_name: str
     external_auth_required: Optional[bool] = False
     environment: str
     status: str
-    customer_id: Optional[int] = None  # Required for SUPER_ADMIN
+    customer_id: int  # Required for SUPER_ADMIN
 
 
 class FusionConfigUpdate(BaseModel):
@@ -17,7 +18,8 @@ class FusionConfigUpdate(BaseModel):
 
 class FusionConfigResponse(BaseModel):
     fusion_config_id: int
-    customer_id: Optional[int]
+    customer_id: int
+    fusion_name: str
     external_auth_required: Optional[bool]
     environment: Optional[str]
     status: Optional[str]

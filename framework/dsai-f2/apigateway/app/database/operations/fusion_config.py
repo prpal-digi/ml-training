@@ -3,7 +3,6 @@ from fastapi import HTTPException
 from app.models.fusion_config import FusionConfig
 from app.models.user import User
 
-
 def create_fusion_config(db: Session, data, current_user: User):
 
     role_names = [role.role_name for role in current_user.roles]
@@ -20,6 +19,7 @@ def create_fusion_config(db: Session, data, current_user: User):
         raise HTTPException(status_code=403, detail="Unauthorized role")
 
     fusion = FusionConfig(
+        fusion_name = data.fusion_name,
         customer_id=customer_id,
         external_auth_required=data.external_auth_required,
         environment=data.environment,
@@ -34,6 +34,7 @@ def create_fusion_config(db: Session, data, current_user: User):
 
 
 def get_fusion_config(db: Session, fusion_config_id: int):
+
     fusion = db.query(FusionConfig).filter(
         FusionConfig.fusion_config_id == fusion_config_id
     ).first()
@@ -44,8 +45,16 @@ def get_fusion_config(db: Session, fusion_config_id: int):
     return fusion
 
 
-def get_all_fusion_configs(db: Session):
-    return db.query(FusionConfig).all()
+def get_all_fusion_configs_by_customer_id(db: Session, customer_id):
+
+    fusion = db.query(FusionConfig).filter(
+        FusionConfig.customer_id == int(customer_id)
+    )
+
+    if not fusion:
+        raise HTTPException(status_code=404, detail="Fusion config not found")
+
+    return fusion
 
 
 def update_fusion_config(db: Session, fusion_config_id: int, data):
