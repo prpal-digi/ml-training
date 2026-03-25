@@ -28,7 +28,7 @@ def getLicenseById(
     license_Id : int,
     db:Session=Depends(get_db)
 ):
-    return get_licensesByLicenseId_service(license_Id,db)
+    return get_licensesByLicenseId_service(db, license_Id)
 
 @router.get("/getAllLicense",response_model=List[LicenseResponse],status_code=status.HTTP_200_OK)
 def getAllLicenses(
@@ -42,11 +42,11 @@ def updateLicenseById(
     license_Id:int,
     db:Session=Depends(get_db)
 ):
-    return update_licenses_service(payload,db,license_Id)
+    return update_licenses_service(db, license_Id, payload)
 
 @router.delete("/deleteLicenseById",status_code=status.HTTP_200_OK)
 def deleteLicenseById(
     license_Id:int,
     db:Session=Depends(get_db)
 ):
-    return delete_licenses_service(license_Id,db)
+    return delete_licenses_service(db, license_Id)

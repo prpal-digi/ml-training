@@ -15,6 +15,7 @@ class LicenseCreateRequest(BaseModel):
     status: Optional[str] = None
 
 class LicenseResponse(BaseModel):
+    license_id: Optional[int] = None
     api_key: Optional[str] = None
     api_key_type: Optional[str] = None
     plan: Optional[str] = None
@@ -23,3 +24,5 @@ class LicenseResponse(BaseModel):
     end_date: Optional[date] = None
     max_users: Optional[int] = None
     status: Optional[str] = None
+
+    model_config = {"from_attributes": True}

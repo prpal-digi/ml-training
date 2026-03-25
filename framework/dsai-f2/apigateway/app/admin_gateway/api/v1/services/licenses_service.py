@@ -18,7 +18,7 @@ def create_licenses_service(db: Session, data: LicenseCreateRequest, current_use
 
 def get_licensesByLicenseId_service(db: Session, license_Id: int):
     """Fetches a single data model by ID."""
-    return get_licensesByLicenseId(db, license_Id)
+    return get_licensesByLicenseId(license_Id, db)
 
 
 def get_all_licenses_service(db: Session):
@@ -28,9 +28,9 @@ def get_all_licenses_service(db: Session):
 
 def update_licenses_service(db: Session, license_Id: int, data: LicenseCreateRequest):
     """Updates an existing data model."""
-    return update_licenses(db, license_Id, data)
+    return update_licenses(data, db, license_Id)
 
 
 def delete_licenses_service(db: Session, license_Id: int):
     """Deletes a data model by ID."""
-    return delete_licenses(db, license_Id)
+    return delete_licenses(license_Id, db)

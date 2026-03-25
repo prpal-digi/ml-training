@@ -23,7 +23,9 @@ from app.admin_gateway.api.v1.routes import (
     fusion_config,
     storage_provider,
     onboarding_checklist,
-    customer_onboarding_checklist
+    customer_onboarding_checklist,
+    licenses,
+    fileUpload_policies
 )
 
 # Public routes
@@ -135,7 +137,9 @@ app.include_router(idp_config.router, prefix="/admin/api/v1/idp-config", tags=["
 app.include_router(fusion_config.router, prefix="/admin/api/v1/fusion-config", tags=["Fusion Config"])
 app.include_router(storage_provider.router,prefix="/admin/api/v1/storage-provider-config",tags=["Storage Provider Config"])
 app.include_router(onboarding_checklist.router, prefix="/admin/api/v1/onboarding-checklist", tags=["Onboarding Checklist"])
-app.include_router(customer_onboarding_checklist.router, prefix="/api/v1/customer-onboarding-checklist", tags=["Customer Onboarding Checklist"])
+app.include_router(customer_onboarding_checklist.router, prefix="/admin/api/v1/customer-onboarding-checklist", tags=["Customer Onboarding Checklist"])
+app.include_router(licenses.router, prefix="/admin/api/v1/licenses", tags=["Licenses"])
+app.include_router(fileUpload_policies.router, prefix="/admin/api/v1/fileUpload_policies", tags=["File Upload policies"])
 
 # ── Public Gateway ──
 app.include_router(public_health.router, prefix="/public/api/v1/health",  tags=["Public - Health"])
