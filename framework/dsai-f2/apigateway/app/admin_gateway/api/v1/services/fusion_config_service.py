@@ -5,7 +5,7 @@ from app.schemas.admin.fusion_config import FusionConfigCreate, FusionConfigUpda
 from app.database.operations.fusion_config import (
     create_fusion_config,
     get_fusion_config,
-    get_all_fusion_configs,
+    get_all_fusion_configs_by_customer_id,
     update_fusion_config,
     delete_fusion_config,
 )
@@ -21,9 +21,9 @@ def get_fusion_config_service(db: Session, fusion_config_id: int):
     return get_fusion_config(db, fusion_config_id)
 
 
-def get_all_fusion_configs_service(db: Session):
+def get_all_fusion_configs_service(db: Session, customer_id: int):
     """Fetches all fusion configurations."""
-    return get_all_fusion_configs(db)
+    return get_all_fusion_configs_by_customer_id(db, customer_id)
 
 
 def update_fusion_config_service(db: Session, fusion_config_id: int, data: FusionConfigUpdate):
