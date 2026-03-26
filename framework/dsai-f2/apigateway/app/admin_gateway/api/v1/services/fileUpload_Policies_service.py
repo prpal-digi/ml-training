@@ -12,9 +12,9 @@ from app.database.operations.fileUpload_Policies import (
 )
 
 
-def create_fileUpload_Policies_service(db: Session, data: FileUplaodCreateRequest, current_user: User):
+def create_fileUpload_Policies_service(db: Session, data: FileUplaodCreateRequest):
     """Creates a new data model scoped to the current user."""
-    return create_fileUpload_Policies(db, data, current_user)
+    return create_fileUpload_Policies(db, data,)
 
 
 def get_fileUpload_PoliciesByCustomerId_service(db: Session, customer_Id: int):
@@ -30,9 +30,12 @@ def  get_all_fileUpload_Policies_service(db: Session):
     return  get_all_fileUpload_Policies(db)
 
 
-def update_fileUpload_Policies_service(db: Session, policy_Id: int, data: FileUplaodCreateRequest):
-    """Updates an existing data model."""
-    return update_fileUpload_Policies(db, policy_Id, data)
+def update_fileUpload_Policies_service(
+    data: FileUplaodCreateRequest,
+    policy_Id: int,
+    db: Session
+):
+    return update_fileUpload_Policies(data, policy_Id, db)
 
 
 def delete_fileUpload_Policies_service(db: Session, policy_Id: int):
