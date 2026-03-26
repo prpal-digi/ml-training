@@ -4,6 +4,7 @@ from decimal import Decimal
 
 
 class FileUplaodCreateRequest(BaseModel):
+    customer_id: int
     policy_name: Optional[str] = None
     policy_description: Optional[str] = None
     max_file_size_mb: Optional[int] = None

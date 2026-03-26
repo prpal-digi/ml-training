@@ -2,9 +2,9 @@ from sqlalchemy.orm import Session
 from app.models.fileUpload_policies import fileUploadPolicies
 
 
-def create_fileUpload_Policies(db: Session, customer_id: int, data):
+def create_fileUpload_Policies(db: Session, data):
     db_obj = fileUploadPolicies(
-        customer_id=customer_id,
+        customer_id=data.customer_id,
         policy_name=data.policy_name,
         policy_description=data.policy_description,
         max_file_size_mb=data.max_file_size_mb,
@@ -39,6 +39,8 @@ def update_fileUpload_Policies(data, policyId: int, db: Session):
     if not db_obj:
         return None
 
+    # Update fields safely
+    db_obj.customer_id = data.customer_id
     db_obj.policy_name = data.policy_name
     db_obj.policy_description = data.policy_description
     db_obj.max_file_size_mb = data.max_file_size_mb
