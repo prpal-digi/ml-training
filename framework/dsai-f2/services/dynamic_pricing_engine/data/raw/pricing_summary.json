@@ -1,0 +1,24 @@
+{
+    "run_id": "97925A",
+    "model_name": "xgboost",
+    "model_version": "v1.0",
+    "mode": "hybrid",
+    "current_vs_rule_summary": {
+        "current_revenue": 49441.29,
+        "new_revenue": 47236.8,
+        "revenue_change": -2204.49,
+        "revenue_change_pct": -4.46
+    },
+    "ai_vs_rule_summary": {
+        "rule_revenue": 49173.65,
+        "ai_revenue": 47236.8,
+        "revenue_lift": -1936.85,
+        "lift_pct": -3.94
+    },
+    "current_vs_ai_summary": {
+        "current_revenue": 49441.29,
+        "ai_revenue": 47236.8,
+        "revenue_change": -2204.49,
+        "revenue_change_pct": -4.46
+    }
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "event_name": "view_item",
+    "items": [{"item_id": "sku1"}]
+  },
+  {
+    "event_name": "view_item",
+    "items": [{"item_id": "sku1"}]
+  },
+  {
+    "event_name": "add_to_cart",
+    "items": [{"item_id": "sku1"}]
+  },
+  {
+    "event_name": "view_item",
+    "items": [{"item_id": "sku2"}]
+  },
+  {
+    "event_name": "add_to_cart",
+    "items": [{"item_id": "sku2"}]
+  }
+]
