@@ -1,4 +1,4 @@
-#  Dynamic Pricing Engine (Production-Ready AI + Rule-Based System)
+#  Dynamic Pricing Engine (AI + Rule-Based Pricing System)
 
 ---
 
@@ -21,6 +21,7 @@ The system dynamically adjusts prices based on demand, inventory, competitor pri
 ```
 Data Ingestion → Feature Engineering → Pricing Engine → Simulation → MLflow Tracking → API Layer
 ```
+ /framework/dsai-f2//services/dynamic_pricing_engine/document/image/dynamic_price_app_arch.png
 
 ---
 
