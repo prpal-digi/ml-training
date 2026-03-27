@@ -4,7 +4,6 @@ from datetime import datetime
 from typing import Optional
 
 
-
 class CustomerStatus(str, Enum):
     ACTIVE = "ACTIVE"
     INACTIVE = "INACTIVE"
@@ -30,7 +29,6 @@ class CustomerCreate(BaseModel):
     status: CustomerStatus = CustomerStatus.INACTIVE
 
 
-
 class CustomerResponse(BaseModel):
     customer_id: int
     customer_name: str
@@ -40,7 +38,8 @@ class CustomerResponse(BaseModel):
     status: str
 
     class Config:
-        from_attributes = True  # Needed for SQLAlchemy model
+        from_attributes = True
+
 
 class GetAllCustomerResponse(BaseModel):
     customer_id: int
@@ -49,6 +48,21 @@ class GetAllCustomerResponse(BaseModel):
     contact_email: Optional[str] = None
     contact_address: Optional[str] = None
     contact_phone: Optional[str] = None
+    status: Optional[CustomerStatus] = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
+
+    class Config:
+        from_attributes = True
+
+
+class GetCustomerByIdResponse(BaseModel):
+    customer_id: int
+    customer_code: Optional[str] = None
+    customer_name: str
+    contact_email: Optional[str] = None
+    contact_phone: Optional[str] = None
+    contact_address: Optional[str] = None
     status: Optional[CustomerStatus] = None
     created_at: Optional[datetime] = None
     updated_at: Optional[datetime] = None
