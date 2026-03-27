@@ -4,7 +4,7 @@
 
 ## Overview
 
-The **Dynamic Pricing Engine** is a production-grade system designed to optimize product pricing using a combination of:
+The **Dynamic Pricing Engine** is a system designed to optimize product pricing using a combination of:
 
 * Rule-based logic
 * Machine Learning (AI models)
