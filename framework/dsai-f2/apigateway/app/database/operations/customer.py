@@ -36,7 +36,7 @@ def register_customer(db: Session, data: CustomerCreate):
             contact_email=data.company_email,
             contact_phone=data.phone,
             contact_address=data.address,
-            status= data.status
+            status=data.status
         )
 
         db.add(db_customer)
@@ -52,7 +52,7 @@ def register_customer(db: Session, data: CustomerCreate):
             username=data.username,
             password_hash=hashed_password,
             email=data.user_email,
-            status= data.status
+            status=data.status
         )
 
         db.add(admin_user)
@@ -93,10 +93,17 @@ def register_customer(db: Session, data: CustomerCreate):
         db.rollback()
         raise e
 
+
 def get_all_customer(db: Session):
-
-    customers = db.query(Customer).all()
-
-    return customers
+    return db.query(Customer).all()
 
 
+def get_customer_by_id(db: Session, customer_id: int):
+    customer = db.query(Customer).filter(
+        Customer.customer_id == customer_id
+    ).first()
+
+    if not customer:
+        raise HTTPException(status_code=404, detail="Customer not found")
+
+    return customer
