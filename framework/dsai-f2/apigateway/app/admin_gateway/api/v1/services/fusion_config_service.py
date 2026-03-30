@@ -21,9 +21,9 @@ def get_fusion_config_service(db: Session, fusion_config_id: int):
     return get_fusion_config(db, fusion_config_id)
 
 
-def get_all_fusion_configs_service(db: Session, customer_id: int):
+def get_all_fusion_configs_service(db: Session, customer_id: int, current_user: User):
     """Fetches all fusion configurations."""
-    return get_all_fusion_configs_by_customer_id(db, customer_id)
+    return get_all_fusion_configs_by_customer_id(db, customer_id, current_user)
 
 
 def update_fusion_config_service(db: Session, fusion_config_id: int, data: FusionConfigUpdate):
