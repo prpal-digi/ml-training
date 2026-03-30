@@ -45,10 +45,24 @@ def get_fusion_config(db: Session, fusion_config_id: int):
     return fusion
 
 
-def get_all_fusion_configs_by_customer_id(db: Session, customer_id):
+def get_all_fusion_configs_by_customer_id(db: Session, customer_id, current_user: User):
+
+    role_names = [role.role_name for role in current_user.roles]
+
+    if "SUPER_ADMIN" in role_names:
+        if not customer_id:
+            raise HTTPException(status_code=400, detail="customer_id required for SUPER_ADMIN")
+        ci = customer_id
+
+    elif "CUSTOMER_ADMIN" in role_names:
+        ci = current_user.customer_id
+
+    else:
+        raise HTTPException(status_code=403, detail="Unauthorized role")
+    
 
     fusion = db.query(FusionConfig).filter(
-        FusionConfig.customer_id == int(customer_id)
+        FusionConfig.customer_id == ci
     )
 
     if not fusion:

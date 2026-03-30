@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-
+from typing import Optional
 from app.database.factory import get_db
 from app.auth.dependencies import get_current_user
 from app.models.user import User
@@ -36,10 +36,11 @@ def get_one(
 
 @router.get("/get-fusion-by-customer-id/{customer_id}", response_model=list[FusionConfigResponse])
 def get_all(
-    customer_id: int,
+    customer_id: Optional[int] = None,
     db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
-    return get_all_fusion_configs_service(db, customer_id)
+    return get_all_fusion_configs_service(db, customer_id, current_user)
 
 
 @router.put("/{fusion_config_id}", response_model=FusionConfigResponse)
