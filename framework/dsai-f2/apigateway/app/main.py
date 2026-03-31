@@ -25,7 +25,9 @@ from app.admin_gateway.api.v1.routes import (
     onboarding_checklist,
     customer_onboarding_checklist,
     licenses,
-    fileUpload_policies
+    fileUpload_policies,
+    ai_model, 
+    ai_model_key
 )
 
 # Public routes
@@ -140,6 +142,8 @@ app.include_router(onboarding_checklist.router, prefix="/admin/api/v1/onboarding
 app.include_router(customer_onboarding_checklist.router, prefix="/admin/api/v1/customer-onboarding-checklist", tags=["Customer Onboarding Checklist"])
 app.include_router(licenses.router, prefix="/admin/api/v1/licenses", tags=["Licenses"])
 app.include_router(fileUpload_policies.router, prefix="/admin/api/v1/fileUpload_policies", tags=["File Upload policies"])
+app.include_router(ai_model.router, prefix="/api/v1/ai-models", tags=["AI Models"])
+app.include_router(ai_model_key.router, prefix="/api/v1/ai-model-keys", tags=["AI Model Keys"])
 
 # ── Public Gateway ──
 app.include_router(public_health.router, prefix="/public/api/v1/health",  tags=["Public - Health"])
