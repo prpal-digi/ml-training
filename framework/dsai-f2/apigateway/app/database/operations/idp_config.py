@@ -67,6 +67,29 @@ def get_all_idp_configs(db: Session):
     return db.query(IdpConfig).all()
 
 
+def get_idp_configs_by_fusion_id(db: Session, fusion_config_id: int, current_user: User):
+    role_names = [role.role_name for role in current_user.roles]
+
+    # Verify the fusion config exists
+    fusion = db.query(FusionConfig).filter(
+        FusionConfig.fusion_config_id == fusion_config_id
+    ).first()
+
+    if not fusion:
+        raise HTTPException(status_code=404, detail="Fusion config not found")
+
+    # CUSTOMER_ADMIN can only access fusion configs that belong to their customer
+    if "SUPER_ADMIN" not in role_names:
+        if fusion.customer_id != current_user.customer_id:
+            raise HTTPException(status_code=403, detail="Not allowed to access this fusion config")
+
+    idp_list = db.query(IdpConfig).filter(
+        IdpConfig.fusion_config_id == fusion_config_id
+    ).all()
+
+    return idp_list
+
+
 def update_idp_config(db: Session, idp_id: int, data):
     idp = db.query(IdpConfig).filter(IdpConfig.idp_id == idp_id).first()
 
