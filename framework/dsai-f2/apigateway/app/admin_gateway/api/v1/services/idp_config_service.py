@@ -6,6 +6,7 @@ from app.database.operations.idp_config import (
     create_idp_config,
     get_idp_config,
     get_all_idp_configs,
+    get_idp_configs_by_fusion_id,
     update_idp_config,
     delete_idp_config,
 )
@@ -24,6 +25,11 @@ def get_idp_config_service(db: Session, idp_id: int):
 def get_all_idp_configs_service(db: Session):
     """Fetches all IDP configurations."""
     return get_all_idp_configs(db)
+
+
+def get_idp_configs_by_fusion_id_service(db: Session, fusion_config_id: int, current_user: User):
+    """Fetches all IDP configs for a given fusion config ID."""
+    return get_idp_configs_by_fusion_id(db, fusion_config_id, current_user)
 
 
 def update_idp_config_service(db: Session, idp_id: int, data: IdpConfigUpdate):
