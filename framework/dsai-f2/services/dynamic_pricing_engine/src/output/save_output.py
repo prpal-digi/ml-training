@@ -63,7 +63,7 @@ def save_output(df,mode="rule",metadata=None):
     existing_columns = [col for col in columns_to_keep if col in df.columns]
     df_to_save = df[existing_columns].copy()
 
-    file_path = os.path.join(project_root,OUTPUT_DIR, filename)
+    file_path = os.path.join(OUTPUT_DIR, filename)
     #df_to_save.to_csv(file_path, index=False)
     df_to_save.to_json(file_path, orient="records")
 

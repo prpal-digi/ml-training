@@ -95,13 +95,16 @@ def run_pricing_api(
         model_version=model_version,
         tolerance=tolerance
     )
+    config = get_active_config()
+    file_url = config["http_file_server"]["url"]
 
     response = {
         "status": "success",
         "mode": mode,
-        "model_name": model_name,
+        "model_name": model_name,   
         "model_version": model_version,
         "file_path": result[0],
+        "file_url": f"{file_url}{result[0]}",
         "summary": result[1]
     }
     return sanitize_for_json(response)
@@ -110,9 +113,13 @@ def run_pricing_api(
 def run_rule():
     try:
         result = run_dynamic_pricing(mode="rule")
+        config = get_active_config()
+        file_url = config["http_file_server"]["url"]
+
         return {"status": "success",
                 "message": "Rule pricing executed",
                 "file_path": result[0],
+                "file_url": f"{file_url}{result[0]}",
                 "summary": result[1]
               }
     except Exception as e:
@@ -127,9 +134,13 @@ def run_rule():
 def run_ai():
     try:
         result =run_dynamic_pricing(mode="ai")
+        config = get_active_config()
+        file_url = config["http_file_server"]["url"]
+
         return {"status": "success",
                 "message": "Ai pricing executed",
                 "file_path": result[0],
+                "file_url": f"{file_url}{result[0]}",
                 "summary": result[1]
               }
     except Exception as e:
@@ -144,9 +155,13 @@ def run_ai():
 def run_hybrid():
     try:
         result = run_dynamic_pricing(mode="hybrid")
+        config = get_active_config()
+        file_url = config["http_file_server"]["url"]
+
         return {"status": "success",
                 "message": "Hybrid pricing executed",
                 "file_path": result[0],
+                "file_url": f"{file_url}{result[0]}",
                 "summary": result[1]
               }
     except Exception as e:

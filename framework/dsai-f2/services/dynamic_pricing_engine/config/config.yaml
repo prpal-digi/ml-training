@@ -24,8 +24,8 @@ features:
   enable_alert_override: true
 
 mlflow:
-  tracking_uri: http://localhost:5000
-  #tracking_uri: http://mlflow:5000
+  #tracking_uri: http://localhost:5000
+  tracking_uri: http://mlflow:5000
   experiment_name: dynamic_pricing_models
   artifact_location: mlruns
   registry_model_name: dynamic_pricing_model
@@ -45,3 +45,6 @@ ml_training:
     n_estimators: [100,200,300]
     subsample: [0.7,0.8,1.0]
     colsample_bytree: [0.7,0.8,1.0]
+
+http_file_server:
+  url : http://localhost:8002/

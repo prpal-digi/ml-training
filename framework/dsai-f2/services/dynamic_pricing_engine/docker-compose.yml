@@ -29,6 +29,18 @@ services:
       --allowed-hosts '*'
     volumes:
       - mlflow_data:/mlflow
+  
+  http_file_server:
+    image: python:3.11-slim
+    container_name: http_file_server
+    # Map the internal port 8002 to your local machine's port 8002
+    ports:
+      - "8002:8002"
+    # Set the working directory to where your volume is mounted
+    working_dir: /app
+    command: python -m http.server 8002
+    volumes:
+        - .:/app
 
 volumes:
   mlflow_data:
