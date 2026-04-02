@@ -44,7 +44,7 @@ def get_ai_model(db: Session, ai_model_id: int, current_user: User):
 
 
 def get_all_ai_models(db: Session, current_user: User):
-    _check_super_admin(current_user)
+    # _check_super_admin(current_user)
 
     return db.query(AiModel).all()
 
