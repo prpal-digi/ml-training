@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from typing import List
 
-from app.database.factory import get_db
+from app.database.connection import get_db
 from app.schemas.admin.tools_integration import (
     ToolsIntegrationCreate,
     ToolsIntegrationUpdate,

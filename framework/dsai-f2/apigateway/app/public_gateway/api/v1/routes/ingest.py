@@ -7,7 +7,7 @@ from typing import List, Optional
 from fastapi import APIRouter, UploadFile, Form, Request, Depends
 from sqlalchemy.orm import Session
 
-from app.database.factory import get_db
+from app.database.connection import get_db
 from app.auth.dependencies import validate_public_request
 from app.public_gateway.api.v1.services.ingest_service import process_ingest
 

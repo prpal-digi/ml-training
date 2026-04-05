@@ -5,7 +5,7 @@ from app.auth.dependencies import get_current_user
 from app.models.user import User
 
 from app.schemas.admin.customer import CustomerCreate, CustomerResponse, GetAllCustomerResponse, GetCustomerByIdResponse
-from app.database.factory import get_db
+from app.database.connection import get_db
 from app.admin_gateway.api.v1.services.customer_service import (
     register_new_customer,
     get_all_customer_service,

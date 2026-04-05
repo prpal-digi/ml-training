@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
 from app.schemas.admin.user import LoginRequest, LoginResponse
-from app.database.factory import get_db
+from app.database.connection import get_db
 from app.admin_gateway.api.v1.services.auth_service import login_user
 
 router = APIRouter()

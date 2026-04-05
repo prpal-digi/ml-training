@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from typing import List
 
-from app.database.factory import get_db
+from app.database.connection import get_db
 from app.auth.dependencies import get_current_user
 from app.models.user import User
 from app.schemas.admin.customer_onboarding_checklist import (

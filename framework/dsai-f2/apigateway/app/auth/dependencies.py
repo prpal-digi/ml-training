@@ -9,10 +9,11 @@ from sqlalchemy.orm import Session
 from jose import jwt, JWTError
 from app.auth.authorization import verify_token
 from app.common.exceptions import UnauthorizedException
-from app.database.factory import get_db, get_operations
+from app.database.connection import get_db
 from app.models.user import User
 from app.config.settings import get_settings
 from app.utils.logger import get_logger
+from app.database.operations.validate_request import validate_tenant_and_user
 
 settings = get_settings()
 
@@ -79,9 +80,9 @@ async def validate_public_request(
     if not api_key:
         raise HTTPException(status_code=401, detail="API key is required")
 
-    ops      = get_operations()
-    identity = ops.validate_tenant_and_user(db, tenant, username, api_key)
-
+    
+    identity = validate_tenant_and_user(db, tenant, username, api_key)
+    
     if not identity:
         logger.warning(f"Validation failed: tenant={tenant}, user={username}")
         raise HTTPException(status_code=401, detail="Invalid tenant, user or API key")

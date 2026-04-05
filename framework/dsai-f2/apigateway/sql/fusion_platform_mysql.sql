@@ -234,6 +234,7 @@ CREATE TABLE customer_onboarding_checklist (
 -- ===============================
 CREATE TABLE fusion_config (
     fusion_config_id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    fusion_name VARCHAR(100),
     customer_id BIGINT,
     external_auth_required BOOLEAN,
     environment ENUM('DEV','QA','PROD'),
@@ -244,17 +245,30 @@ CREATE TABLE fusion_config (
 );
 
 -- ===============================
+-- Services
+-- ===============================
+CREATE TABLE services (
+    service_id bigint AUTO_INCREMENT PRIMARY KEY,
+    service_code VARCHAR(100) NOT NULL,
+    service_name VARCHAR(255) NOT NULL,
+    UNIQUE KEY uq_service_code (service_code)
+);
+
+-- ===============================
 -- Service Enablement
 -- ===============================
 CREATE TABLE service_enablement (
-    service_id BIGINT AUTO_INCREMENT PRIMARY KEY,
-    fusion_config_id BIGINT,
-    service_code VARCHAR(100),
-    service_name VARCHAR(255),
-    is_enabled BOOLEAN,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (fusion_config_id) REFERENCES fusion_config(fusion_config_id)
+  service_enablement_id bigint NOT NULL AUTO_INCREMENT,
+  service_id bigint NOT NULL,
+  fusion_config_id bigint DEFAULT NULL,
+  is_enabled  BOOLEAN DEFAULT FALSE,
+  created_at timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (service_enablement_id),
+  KEY fusion_config_id (fusion_config_id),
+  CONSTRAINT services__ibfk_1 FOREIGN KEY (service_id) REFERENCES services (service_id),
+  CONSTRAINT service_enablement_ibfk_1 FOREIGN KEY (fusion_config_id) REFERENCES fusion_config (fusion_config_id)
 );
+
 
 -- ===============================
 -- Data Models

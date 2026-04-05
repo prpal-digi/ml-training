@@ -3,7 +3,7 @@ from typing import List
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 from app.schemas.admin.licenses import LicenseCreateRequest, LicenseResponse
-from app.database.factory import get_db
+from app.database.connection import get_db
 from app.auth.dependencies import get_current_user
 from app.admin_gateway.api.v1.services.licenses_service import (
     create_licenses_service,

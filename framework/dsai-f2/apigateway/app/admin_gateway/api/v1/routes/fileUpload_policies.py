@@ -8,7 +8,7 @@ from typing import List
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from app.database.factory import get_db
+from app.database.connection import get_db
 from app.auth.dependencies import get_current_user
 from app.schemas.admin.fileUpload_policies import FileUplaodCreateRequest, FileUplaodCreateResponse
 from app.admin_gateway.api.v1.services.fileUpload_Policies_service import (

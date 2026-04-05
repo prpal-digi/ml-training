@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 from typing import List
 
-from app.database.factory import get_db
+from app.database.connection import get_db
 from app.schemas.admin.role import RoleCreate, RoleUpdate, RoleResponse
 from app.admin_gateway.api.v1.services.roles_service import (
     create_role_service,

@@ -1,6 +1,6 @@
 """
 File service.
-Uses get_operations() from factory — DB-agnostic.
+Handles file uploads, storage, and metadata management.
 """
 import os
 import uuid
@@ -8,7 +8,9 @@ import hashlib
 
 from sqlalchemy.orm import Session
 from app.storage.factory import get_storage_adapter
-from app.database.factory import get_operations
+#from app.database.factory import get_operations
+from app.database.operations.storage_provider import get_storage_provider_config
+from app.database.operations.file_storage import insert_file_storage
 from app.config.config import ENVIRONMENT
 from app.utils.logger import get_logger
 
@@ -38,10 +40,11 @@ def store_file(
     upload_file,
     access_level: str,
 ) -> dict:
-    ops = get_operations()
+    #ops = get_operations()
 
     # ── 1. Get storage config ──
-    storage_cfg = ops.get_storage_provider_config(db, customer_id, ENVIRONMENT)
+    #storage_cfg = ops.get_storage_provider_config(db, customer_id, ENVIRONMENT)
+    storage_cfg = get_storage_provider_config(db, customer_id, ENVIRONMENT)
     if not storage_cfg:
         raise RuntimeError("Storage provider configuration not found")
 
@@ -78,7 +81,7 @@ def store_file(
     file_path = adapter.upload(upload_file, storage_key)
 
     # ── 5. Insert metadata to DB ──
-    file = ops.insert_file_storage(
+    file = insert_file_storage(
         db,
         file_id          = file_id,
         customer_id      = customer_id,
