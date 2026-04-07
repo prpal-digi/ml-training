@@ -1,6 +1,6 @@
 import grpc.aio
 import logging
-
+from config.constants import GRPC_KEEPALIVE_TIME_MS,GRPC_KEEPALIVE_TIMEOUT_MS,GRPC_MAX_SEND_MESSAGE_LENGTH,GRPC_MAX_RECEIVE_MESSAGE_LENGTH
 logger = logging.getLogger(__name__)
 
 
@@ -17,10 +17,10 @@ class GrpcChannelPool:
             self._channels[address] = grpc.aio.insecure_channel(
                 address,
                 options=[
-                    ("grpc.keepalive_time_ms",              10000),
-                    ("grpc.keepalive_timeout_ms",            5000),
-                    ("grpc.max_send_message_length",    10 * 1024 * 1024),
-                    ("grpc.max_receive_message_length", 10 * 1024 * 1024),
+                    ("grpc.keepalive_time_ms", GRPC_KEEPALIVE_TIME_MS),
+                    ("grpc.keepalive_timeout_ms", GRPC_KEEPALIVE_TIMEOUT_MS),
+                    ("grpc.max_send_message_length",   GRPC_MAX_SEND_MESSAGE_LENGTH),
+                    ("grpc.max_receive_message_length",GRPC_MAX_RECEIVE_MESSAGE_LENGTH),
                 ]
             )
             logger.info(f"✅ New gRPC channel created for {address}")

@@ -11,6 +11,7 @@ from app.proto import anomaly_pb2_grpc
 from app.agents.inference import run_anomaly_model
 from app.config.config import ANOMALY_MODEL_CONFIG
 from otel import setup_otel, get_tracer,get_meter
+from config.config import ANOMALY_CLIENT_PORT
 setup_otel("anamoly-agent")
 logger = logging.getLogger(__name__)
 
@@ -111,7 +112,7 @@ class AnomalyService(anomaly_pb2_grpc.AnomalyServiceServicer):
 def serve():
     server = grpc.server(ThreadPoolExecutor(max_workers=10))
     anomaly_pb2_grpc.add_AnomalyServiceServicer_to_server(AnomalyService(), server)
-    server.add_insecure_port("0.0.0.0:50056")
+    server.add_insecure_port(ANOMALY_CLIENT_PORT)
     logger.info("🚀 Anomaly gRPC Server starting on port 50056")
     server.start()
     logger.info("✅ Anomaly gRPC Server running on port 50056")

@@ -8,6 +8,7 @@ from app.proto import ner_pb2_grpc
 from app.streams.inference import run_ner_inference
 from app.config.config import NER_MODEL_CONFIG
 from otel import setup_otel, get_tracer,get_meter
+from config.config import NER_CLIENT_PORT
 setup_otel("ner-agent")
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -78,7 +79,7 @@ class NERService(ner_pb2_grpc.NERServiceServicer):
 def serve():
     server = grpc.aio.server()
     ner_pb2_grpc.add_NERServiceServicer_to_server(NERService(), server)
-    server.add_insecure_port("0.0.0.0:50054")
+    server.add_insecure_port(NER_CLIENT_PORT)
     logger.info("🚀 NER gRPC Server starting on port 50054")
     return server
 

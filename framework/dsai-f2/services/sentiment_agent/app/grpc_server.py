@@ -8,6 +8,7 @@ from app.proto import sentiment_pb2_grpc
 from app.streams.inference import run_sentiment_classification
 from app.config.llm_loader import LLM_RESOLVED_CONFIG
 from otel import setup_otel, get_tracer,get_meter
+from config.config import SENTIMENT_CLIENT_PORT
 setup_otel("sentiment-agent")
 tracer = get_tracer(__name__)
 labels = LLM_RESOLVED_CONFIG["labels"]
@@ -82,7 +83,7 @@ def serve():
     # ✅ Use AsyncioExecutor since run_sentiment_classification is async
     server = grpc.aio.server()
     sentiment_pb2_grpc.add_SentimentServiceServicer_to_server(SentimentService(), server)
-    server.add_insecure_port("0.0.0.0:50053")
+    server.add_insecure_port(SENTIMENT_CLIENT_PORT)
     logger.info("🚀 Sentiment gRPC Server starting on port 50053")
     return server
 

@@ -4,7 +4,7 @@ from typing import Dict, Any, List
 import grpc.aio
 import asyncio
 from clients.channel_pool import channel_pool
-
+from config.constants import HOST_DOCKER_INTERNAL,NER_CLIENT_PORT
 from grpc_generated import ner_pb2
 from grpc_generated import ner_pb2_grpc
 
@@ -12,7 +12,7 @@ logger = logging.getLogger(__name__)
 
 
 class NERClient:
-    def __init__(self, host: str = "host.docker.internal", port: int = 50054):
+    def __init__(self, host: str = HOST_DOCKER_INTERNAL, port: int = NER_CLIENT_PORT):
         self.address = f"{host}:{port}"
         self.channel = None
         self.stub = None

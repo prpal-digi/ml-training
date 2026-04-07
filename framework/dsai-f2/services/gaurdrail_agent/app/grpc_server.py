@@ -8,6 +8,7 @@ from app.proto import guardrail_pb2_grpc
 from app.gaurdrail.pipeline import GuardrailsPipeline
 from google.protobuf.struct_pb2 import Struct
 from otel import setup_otel, get_tracer,get_meter
+from config.config import GUARDRAIL_CLIENT_PORT
 setup_otel("gaurdrail-agent")
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -113,7 +114,7 @@ class GuardrailService(guardrail_pb2_grpc.GuardrailServiceServicer):
 def serve():
     server = grpc.aio.server()
     guardrail_pb2_grpc.add_GuardrailServiceServicer_to_server(GuardrailService(), server)
-    server.add_insecure_port("0.0.0.0:50055")
+    server.add_insecure_port(GUARDRAIL_CLIENT_PORT)
     logger.info("🚀 Guardrail gRPC Server starting on port 50055")
     return server
 

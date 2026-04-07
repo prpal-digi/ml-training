@@ -7,12 +7,12 @@ from clients.channel_pool import channel_pool
 from grpc_generated import anomaly_pb2
 from grpc_generated import anomaly_pb2_grpc
 from google.protobuf.struct_pb2 import Struct
-
+from config.constants import HOST_DOCKER_INTERNAL,ANOMALY_CLIENT_PORT
 logger = logging.getLogger(__name__)
 
 
 class AnomalyClient:
-    def __init__(self, host: str = "host.docker.internal", port: int = 50056):
+    def __init__(self, host: str = HOST_DOCKER_INTERNAL, port: int = ANOMALY_CLIENT_PORT):
         self.address = f"{host}:{port}"
         self.channel = None
         self.stub = None

@@ -9,11 +9,11 @@ from typing import Dict, List, Any
 from grpc_generated  import topic_pb2
 from grpc_generated  import topic_pb2_grpc
 from clients.channel_pool import channel_pool
-
+from config.constants import HOST_DOCKER_INTERNAL, TOPIC_CLIENT_PORT
 logger = logging.getLogger(__name__)
 
 class TopicClient:
-    def __init__(self, host: str = "host.docker.internal", port: int = 50052):
+    def __init__(self, host: str = HOST_DOCKER_INTERNAL, port: int = TOPIC_CLIENT_PORT):
         """
         Initialize the Topic gRPC client.
         

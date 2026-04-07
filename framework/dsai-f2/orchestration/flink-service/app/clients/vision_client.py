@@ -8,12 +8,12 @@ from clients.channel_pool import channel_pool
 from grpc_generated import vision_pb2
 from grpc_generated import vision_pb2_grpc
 from google.protobuf.struct_pb2 import Struct
-
+from config.constants import HOST_DOCKER_INTERNAL, VISION_CLIENT_PORT
 logger = logging.getLogger(__name__)
 
 
 class VisionClient:
-    def __init__(self, host: str = "host.docker.internal", port: int = 50057):
+    def __init__(self, host: str = HOST_DOCKER_INTERNAL, port: int = VISION_CLIENT_PORT):
         self.address = f"{host}:{port}"
         self.channel = None
         self.stub = None
