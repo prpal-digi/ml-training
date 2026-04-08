@@ -21,3 +21,21 @@
 ## Docker
     docker-compose up --build
     docker-compose down
+
+Application Services
+        │
+        ▼
+OpenTelemetry SDK
+        │
+        ▼
+OTEL Collector
+   ├── Logs → Elasticsearch
+   ├── Traces → Jaeger
+   └── Metrics → Prometheus
+
+##🔗 Access Kibana
+http://localhost:5601
+Open Kibana in browser
+Go to Stack Management → Index Patterns
+Create index pattern:
+otel-logs*
