@@ -9,3 +9,4 @@ if not CONFIG_PATH.exists():
     raise FileNotFoundError(f"Topic config not found: {CONFIG_PATH}")
 
 MODEL_CONFIG = TopicModelConfig.from_json(str(CONFIG_PATH))
+

@@ -1,258 +1,152 @@
-from typing import List, Optional
-import json
-from fastapi import FastAPI, UploadFile, Form, HTTPException
-import logging
-import os
-import uuid
-from datetime import datetime
-from kafka import KafkaProducer, KafkaConsumer, KafkaAdminClient
 import asyncio
-from concurrent.futures import ThreadPoolExecutor
+import json
+import os
 from contextlib import asynccontextmanager
-from app.auth.authorize import validate_tenant_and_user
-from app.storage.storage_service import store_file
+from concurrent.futures import ThreadPoolExecutor
 
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from kafka import KafkaProducer
 
-app = FastAPI()
+from app.config.settings import get_settings
 
-# Configuration
+# Admin routes
+from app.admin_gateway.api.v1.routes import (
+    auth,
+    customer,
+    user_management,
+    roles,
+    service_enablement,
+    data_model,
+    tool_integration,
+    idp_config,
+    fusion_config,
+    storage_provider,
+    onboarding_checklist,
+    customer_onboarding_checklist,
+    licenses,
+    fileUpload_policies,
+    ai_model, 
+    ai_model_key
+)
+
+# Public routes
+from app.public_gateway.api.v1.routes import ingest
+from app.public_gateway.api.v1.routes import health as public_health
+
+# Middleware
+from app.middleware.admin_guard  import AdminGuardMiddleware
+from app.middleware.public_guard import PublicGuardMiddleware
+from app.middleware.correlation  import CorrelationMiddleware
+
+# Exceptions
+from app.common.exceptions import register_exception_handlers
+from app.utils.logger import get_logger
+
+logger = get_logger(__name__)
+
 KAFKA_BOOTSTRAP = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "kafka:9092")
-INPUT_TOPIC = os.getenv("INPUT_TOPIC", "input.text")
-OUTPUT_TOPIC = os.getenv("OUTPUT_TOPIC", "output.text")
-executor = ThreadPoolExecutor(max_workers=2)
+INPUT_TOPIC     = os.getenv("INPUT_TOPIC",  "input.text")
+OUTPUT_TOPIC    = os.getenv("OUTPUT_TOPIC", "output.text")
+KAFKA_ENABLED    = os.getenv("KAFKA_ENABLED", "true").lower() == "true"
+executor        = ThreadPoolExecutor(max_workers=2)
 
 
 def make_json_serializable(obj):
+    from datetime import datetime
     if isinstance(obj, datetime):
         return obj.isoformat()
     return str(obj)
 
-# ---------------- LOGGING SETUP ----------------
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
-)
-logger = logging.getLogger("kafka-lifespan")
-
-producer = None
-
-logger.info(f"Resolved Kafka bootstrap = {KAFKA_BOOTSTRAP}")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("🔥🔥🔥 LIFESPAN STARTED 🔥🔥🔥", flush=True)
+    producer = None
 
-# ---------------- LIFESPAN ----------------
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    global producer
+    if not KAFKA_ENABLED:
+        # ── Dev mode: skip Kafka entirely ──
+        logger.warning("KAFKA_ENABLED=false — Kafka disabled. Ingest endpoints will not publish events.")
+    else:
+        logger.info(f"Connecting to Kafka: {KAFKA_BOOTSTRAP}")
+        for attempt in range(1, 2):
+            try:
+                producer = KafkaProducer(
+                    bootstrap_servers = KAFKA_BOOTSTRAP,
+                    value_serializer  = lambda v: json.dumps(
+                        v, default=make_json_serializable
+                    ).encode("utf-8"),
+                    request_timeout_ms = 10000,
+                    max_block_ms       = 10000,
+                )
+                logger.info("Kafka connected successfully")
+                break
+            except Exception as e:
+                logger.warning(f"Kafka attempt {attempt}/3 failed: {e}")
+                if attempt < 2:
+                    await asyncio.sleep(5)
+                else:
+                    logger.error(
+                        "Kafka unavailable after all retries. "
+                        "Set KAFKA_ENABLED=false in .env to skip Kafka in dev mode."
+                    )
 
-    logger.info("🚀 Application startup initiated")
-    logger.info(f"Kafka bootstrap servers: {KAFKA_BOOTSTRAP}")
+    app.state.producer    = producer
+    app.state.executor    = executor
+    app.state.kafka_boot  = KAFKA_BOOTSTRAP
+    app.state.input_topic = INPUT_TOPIC
+    app.state.output_topic = OUTPUT_TOPIC
+    app.state.kafka_enabled = KAFKA_ENABLED
 
-    max_retries = 10
-    retry_delay = 5
-
-    for attempt in range(1, max_retries + 1):
-        try:
-            logger.info(f"🔌 Attempt {attempt}/{max_retries} — connecting to Kafka...")
-
-            producer = KafkaProducer(
-                bootstrap_servers=KAFKA_BOOTSTRAP,
-                value_serializer=lambda v: json.dumps(
-                    v, default=make_json_serializable
-                ).encode("utf-8"),
-                request_timeout_ms=30000,
-                max_block_ms=30000,
-            )
-
-            logger.info("✅ Kafka connection established successfully")
-            break
-
-        except Exception as e:
-            logger.warning(
-                f"⏳ Kafka not ready (attempt {attempt}/{max_retries}) — {type(e).__name__}: {e}"
-            )
-
-            if attempt < max_retries:
-                logger.info(f"⏱️ Retrying in {retry_delay} seconds...")
-                await asyncio.sleep(retry_delay)
-            else:
-                logger.error("❌ Kafka connection failed after all retry attempts")
-
-    # ---- APP RUNS HERE ----
     yield
 
-    # ---- SHUTDOWN ----
-    logger.info("🛑 Application shutdown initiated")
-
+    logger.info("Shutting down...")
     if producer:
-        try:
-            producer.close()
-            logger.info("🔒 Kafka producer closed cleanly")
-        except Exception as e:
-            logger.error(f"⚠️ Error while closing Kafka producer: {e}")
+        producer.close()
+        logger.info("Kafka producer closed")
 
-async def wait_for_response(correlation_id: str, timeout: int = 30):
-    loop = asyncio.get_event_loop()
 
-    def _consume():
-        consumer = KafkaConsumer(
-            OUTPUT_TOPIC,
-            bootstrap_servers=KAFKA_BOOTSTRAP,
-            group_id=f"api-{uuid.uuid4()}",
-            auto_offset_reset="latest",
-            enable_auto_commit=True,
-            value_deserializer=lambda m: json.loads(m.decode("utf-8"))
-        )
+app = FastAPI(title="DSAI Gateway", version="1.0.0", lifespan=lifespan)
 
-        try:
-            waited = 0
-            while waited < timeout:
-                records = consumer.poll(timeout_ms=1000)
-                for tp, msgs in records.items():
-                    for msg in msgs:
-                        value = msg.value
-                        if value.get("correlation_id") == correlation_id:
-                            consumer.close()
-                            return value
-                waited += 1
-            consumer.close()
-            return None
-        except Exception as e:
-            consumer.close()
-            return {"error": str(e)}
 
-    return await asyncio.wait_for(loop.run_in_executor(executor, _consume), timeout=timeout)
+# ──────────────────────────────────────────────
+# CORS Configuration
+# Reads allowed origins from settings/env.
+# In development: allows all origins ("*")
+# In production:  restrict to specific frontend domains
+# ──────────────────────────────────────────────
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins= get_settings().ALLOWED_ORIGINS,   # e.g. ["http://localhost:3000", "https://yourdomain.com"]
+    allow_credentials=True,                    # allows cookies / auth headers
+    allow_methods=["*"],                       # allows GET, POST, PUT, DELETE, etc.
+    allow_headers=["*"],                       # allows Authorization, Content-Type, etc.
+)
 
-@app.post("/apigateway/process-input")
-async def process_input(
-    request: str = Form(...),
-    files: Optional[List[UploadFile]] = Form(None)
-):
-    # --------------------------------------------------
-    # 1. Parse JSON payload
-    # --------------------------------------------------
-    payload = json.loads(request)
-    
-    tenant = payload["user_info"]["identity"]["tenant_id"]
-    username = payload["user_info"]["identity"]["user_id"]
-    api_key = payload["user_info"]["auth"]["api_key"]
+# ── Middleware (bottom runs first) ──
+# app.add_middleware(AdminGuardMiddleware)
+app.add_middleware(PublicGuardMiddleware)
+app.add_middleware(CorrelationMiddleware)
 
-    identity = validate_tenant_and_user(tenant, username, api_key)
-    if not identity:
-        raise HTTPException(status_code=401, detail="Invalid tenant or user or api key issue")
+# ── Admin Gateway ──
+app.include_router(auth.router, prefix="/admin/api/v1/auth", tags=["Auth"])
+app.include_router(customer.router, prefix="/admin/api/v1/public/customers", tags=["Customer"])
+app.include_router(user_management.router, prefix="/admin/api/v1/addUsers", tags=["User Management"])
+app.include_router(roles.router, prefix="/admin/api/v1/roles", tags=["Roles"])
+app.include_router(service_enablement.router, prefix="/admin/api/v1/services", tags=["Service Enablement"])
+app.include_router(data_model.router, prefix="/admin/api/v1/data-models", tags=["Data Models"])
+app.include_router(tool_integration.router, prefix="/admin/api/v1/tools-integration", tags=["Tools Integration"])
+app.include_router(idp_config.router, prefix="/admin/api/v1/idp-config", tags=["IDP Config"])
+app.include_router(fusion_config.router, prefix="/admin/api/v1/fusion-config", tags=["Fusion Config"])
+app.include_router(storage_provider.router,prefix="/admin/api/v1/storage-provider-config",tags=["Storage Provider Config"])
+app.include_router(onboarding_checklist.router, prefix="/admin/api/v1/onboarding-checklist", tags=["Onboarding Checklist"])
+app.include_router(customer_onboarding_checklist.router, prefix="/admin/api/v1/customer-onboarding-checklist", tags=["Customer Onboarding Checklist"])
+app.include_router(licenses.router, prefix="/admin/api/v1/licenses", tags=["Licenses"])
+app.include_router(fileUpload_policies.router, prefix="/admin/api/v1/fileUpload_policies", tags=["File Upload policies"])
+app.include_router(ai_model.router, prefix="/api/v1/ai-models", tags=["AI Models"])
+app.include_router(ai_model_key.router, prefix="/api/v1/ai-model-keys", tags=["AI Model Keys"])
 
-    # --------------------------------------------------
-    # 2. Read file metadata from JSON payload
-    # --------------------------------------------------
-    file_metadata_list = payload.get("files", [])
+# ── Public Gateway ──
+app.include_router(public_health.router, prefix="/public/api/v1/health",  tags=["Public - Health"])
+app.include_router(ingest.router,        prefix="/public/api/v1/ingest",  tags=["Public - Ingest"])
 
-    uploaded = []
-
-    # --------------------------------------------------
-    # 3. Upload files (MATCH BY FILE NAME, NOT ORDER)
-    # --------------------------------------------------
-    if files:
-        if not file_metadata_list:
-            raise HTTPException(
-                status_code=400,
-                detail="File metadata is required when files are uploaded"
-            )
-
-        # Build metadata lookup by file_name
-        metadata_map = {
-            meta["file_name"]: meta
-            for meta in file_metadata_list
-        }
-
-        # Safety: duplicate file names in metadata
-        if len(metadata_map) != len(file_metadata_list):
-            raise HTTPException(
-                status_code=400,
-                detail="Duplicate file_name entries found in file metadata"
-            )
-
-        for f in files:
-            metadata = metadata_map.get(f.filename)
-
-            if not metadata:
-                raise HTTPException(
-                    status_code=400,
-                    detail=f"No metadata found for uploaded file: {f.filename}"
-                )
-
-            access_level = metadata.get("access_level", "INTERNAL")
-            storage_provider = metadata.get("storage_provider")
-
-            uploaded.append(
-                store_file(
-                    customer_id=identity["customer_id"],
-                    user_id=identity["user_id"],
-                    upload_file=f,
-                    access_level=access_level
-                )
-            )
-
-        # Replace files only when upload happens
-        payload["files"] = uploaded
-
-    else:
-        # No files uploaded → validation-only flow
-        payload["files"] = []
-        
-    # --------------------------------------------------
-    # 4. Response
-    # --------------------------------------------------
-    # return {
-    #     **payload,
-    #     "status": "SUCCESS"
-    # }
-    
-    print(f"📤 payload: {payload}")
-    correlation_id = payload["correlation_id"] or str(uuid.uuid4())
-
-    print(f"📤 Sending: {correlation_id}")
-    
-    try:
-        producer.send(INPUT_TOPIC, value=payload)
-        logger.info(f"✅ Event sent to {INPUT_TOPIC}: {correlation_id}")
-        producer.flush()
-
-        response = await wait_for_response(correlation_id)
-
-        return response if response else {"error": "No response from Flink"}
-    
-    except Exception as e:
-        print(f"❌ Error: {e}")
-        raise HTTPException(status_code=500, detail=str(e))
-    
-    
-@app.get("/health")
-async def health_check():
-    """Health check endpoint"""
-    try:
-        if producer is None:
-            return {
-                "status": "starting",
-                "kafka_connected": False,
-                "kafka_bootstrap": KAFKA_BOOTSTRAP
-            }
-        
-        admin = KafkaAdminClient(bootstrap_servers=KAFKA_BOOTSTRAP)
-        topics = admin.list_topics()
-        admin.close()
-        return {
-            "status": "healthy",
-            "kafka_connected": True,
-            "kafka_bootstrap": KAFKA_BOOTSTRAP,
-            "available_topics": len(topics)
-        }
-    except Exception as e:
-        return {
-            "status": "unhealthy",
-            "kafka_connected": False,
-            "kafka_bootstrap": KAFKA_BOOTSTRAP,
-            "error": str(e)
-        }
-
+register_exception_handlers(app)

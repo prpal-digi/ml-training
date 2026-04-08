@@ -7,7 +7,7 @@ class GeminiAdapter(LLMAdapter):
 
     def __init__(self, config: dict):
         self.model_version = config.get("model_name", "gemini-2.0-flash")
-        self.api_key = "AIzaSyCVxBcV6PvlRTX2uVMr65Is7jd-fsAiowk"
+        self.api_key = config.get("api_key")
         if "exp" in self.model_version or "preview" in self.model_version:
             version_path = "v1beta"
         else:
