@@ -1,3 +1,34 @@
+"""
+Topic Classification gRPC Service
+
+This module implements a gRPC-based service for classifying user input text
+into predefined topics using a zero-shot classification model.
+
+Overview:
+- Exposes TopicService with ClassifyTopic RPC
+- Uses a zero-shot classification model to determine the most relevant topic
+- Supports flexible model output formats (list or dictionary)
+- Returns the primary topic along with its confidence score
+- Integrates OpenTelemetry for observability (metrics + tracing)
+
+Key Components:
+- TopicService: gRPC servicer handling topic classification requests
+- run_zero_shot_classification: Core inference function for topic prediction
+- MODEL_CONFIG: Configuration for model behavior and candidate labels
+- grpc.server: Multi-threaded server for concurrent request handling
+- OpenTelemetry: Captures request latency and request count
+
+Core Flow:
+1. Receive ClassifyTopic request with correlation_id and raw_query
+2. Run zero-shot classification using configured candidate labels
+3. Normalize model output (supports both list and dict formats)
+4. Extract labels and confidence scores
+5. Select top label as primary_topic
+6. Build and return TopicModelOutput response
+"""
+
+
+
 import grpc
 import sys
 import os

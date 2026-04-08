@@ -1,8 +1,52 @@
 """
-Flink Processing Job
-- Consumes from input.text
-- Calls Vision/Topic/Sentiment/NER agents in parallel
-- Produces enriched event to processing.text
+Flink Enrichment Pipeline
+
+Overview:
+This module implements a real-time data processing pipeline using PyFlink that
+consumes events from Kafka, enriches them using multiple AI/ML gRPC services,
+and publishes the enriched output back to Kafka.
+
+Core Responsibilities:
+- Consume raw events from Kafka input topic
+- Perform multi-agent enrichment using:
+    - Vision (OCR / file text extraction)
+    - Topic Classification
+    - Sentiment Analysis
+    - Named Entity Recognition (NER)
+    - Anomaly Detection (conditional)
+- Execute gRPC calls asynchronously and in parallel
+- Merge responses into a unified enriched event structure
+- Produce enriched events to Kafka output topic
+
+Architecture:
+- Kafka → Flink → gRPC Agents → Kafka
+- Uses async gRPC (grpc.aio) for non-blocking service calls
+- Channel pooling ensures efficient connection reuse
+- Parallel execution handled via asyncio.gather
+
+Key Components:
+1. call_grpc_agent:
+   Generic async wrapper for invoking gRPC clients with timeout and error handling
+
+2. enrich_event_async:
+   Core enrichment logic:
+   - Parses input message
+   - Calls Vision first (if file present) to enhance query
+   - Executes Topic, Sentiment, NER in parallel
+   - Optionally calls Anomaly service
+   - Merges all results into structured metadata
+
+3. EnrichmentMapper:
+   Custom PyFlink MapFunction:
+   - Initializes async event loop per task slot
+   - Creates and manages gRPC clients
+   - Executes async enrichment inside Flink map operation
+
+4. run_flink_job:
+   - Configures Kafka source and sink
+   - Builds the Flink streaming pipeline
+   - Connects source → enrichment → sink
+
 """
 import json
 import asyncio

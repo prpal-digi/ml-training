@@ -1,3 +1,32 @@
+"""
+Named Entity Recognition (NER) gRPC Service
+
+This module implements an asynchronous gRPC service for extracting named
+entities from user-provided text using an NLP-based inference model.
+
+Overview:
+- Exposes NERService with ExtractEntities RPC
+- Processes raw text input to identify structured entities
+- Filters entities based on configured expected types
+- Returns extracted entities along with metadata
+- Integrates OpenTelemetry for observability (metrics + tracing)
+
+Key Components:
+- NERService: gRPC servicer handling entity extraction requests
+- run_ner_inference: Core NLP inference function for entity detection
+- NER_MODEL_CONFIG: Configuration defining expected entity types
+- grpc.aio.server: Async server for scalable request handling
+- OpenTelemetry: Tracks request latency and request count
+
+Core Flow:
+1. Receive ExtractEntities request with correlation_id and raw_query
+2. Run NER inference on input text
+3. Filter entities based on expected types from configuration
+4. Normalize and structure entity outputs
+5. Build protobuf response with extracted entities and metadata
+6. Return response to client
+"""
+
 import grpc
 from concurrent import futures
 import logging

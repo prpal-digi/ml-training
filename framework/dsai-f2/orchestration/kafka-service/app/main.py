@@ -1,3 +1,57 @@
+
+"""
+Kafka-FastAPI Gateway Service
+
+This module implements a FastAPI-based gateway that integrates Kafka messaging,
+Flink stream processing, and Guardrail validation for safe and asynchronous
+event-driven processing.
+
+Overview:
+- Accepts incoming API requests and publishes them to a Kafka input topic
+- Waits for processed responses from a Kafka output topic (Flink pipeline)
+- Applies guardrail validation before sending events downstream
+- Provides observability using OpenTelemetry (tracing + metrics)
+- Ensures resilient startup with retry logic for Kafka connectivity
+
+Key Components:
+- FastAPI: Exposes REST endpoints (/send, /health)
+- KafkaProducer: Sends events to INPUT_TOPIC
+- KafkaConsumer: Listens for responses from OUTPUT_TOPIC
+- GuardrailClient: Validates user input for safety/compliance
+- ThreadPoolExecutor: Handles blocking Kafka consumer in async flow
+- OpenTelemetry: Captures request latency and request count metrics
+
+Core Flow:
+1. Receive request via /send endpoint
+2. Generate correlation_id (if not provided)
+3. Run guardrail validation (fail-open if unavailable)
+4. Publish event to Kafka INPUT_TOPIC
+5. Wait for corresponding response from OUTPUT_TOPIC
+6. Return response to client
+
+Endpoints:
+- POST /send:
+    Sends event to Kafka after guardrail validation and returns processed result
+- GET /health:
+    Checks Kafka connectivity and service health
+
+Resilience Features:
+- Retry mechanism for Kafka connection during startup
+- Fail-open strategy for guardrail failures
+- Graceful shutdown of Kafka producer and guardrail client
+- Timeout handling for Kafka response consumption
+
+Observability:
+- request_duration: Histogram for request latency (ms)
+- request_counter: Counter for total requests
+- Distributed tracing using OpenTelemetry
+
+Notes:
+- Designed for async workflows integrating Flink or similar stream processors
+- Uses unique correlation_id to match request-response pairs
+- Kafka consumer runs in a thread pool to avoid blocking async event loop
+"""
+
 import json
 import uuid
 import asyncio

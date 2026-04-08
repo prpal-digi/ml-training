@@ -1,3 +1,32 @@
+"""
+Anomaly Detection gRPC Service
+
+This module implements a gRPC-based Anomaly Detection service that evaluates
+incoming feature data and determines whether anomalies are present using a
+custom inference model.
+
+Overview:
+- Exposes a gRPC endpoint (DetectAnomaly) for anomaly detection
+- Accepts structured feature data via protobuf (Struct metadata)
+- Processes features using a configured anomaly detection model
+- Returns anomaly status, score, and additional diagnostic details
+- Integrates observability via OpenTelemetry (metrics + tracing)
+
+Key Components:
+- gRPC Server: Handles incoming anomaly detection requests
+- AnomalyService: Core service implementing detection logic
+- run_anomaly_model: Model inference function for anomaly detection
+- Struct (protobuf): Flexible schema for feature input and response details
+- ThreadPoolExecutor: Enables concurrent request handling
+- OpenTelemetry: Captures request duration and request count metrics
+
+Request Expectations:
+- metadata["anomaly_features"]: List of feature objects containing:
+    - feature_name: Name of the metric
+    - current_value: Numeric value for evaluation
+"""
+
+
 import grpc
 import logging
 from concurrent.futures import ThreadPoolExecutor

@@ -1,3 +1,33 @@
+"""
+Vision (OCR/Text Extraction) gRPC Service
+
+This module implements a gRPC-based Vision service responsible for extracting
+text content from files or URLs using OCR and document parsing utilities.
+
+Overview:
+- Exposes VisionService with ExtractText RPC
+- Accepts file paths or URLs via request metadata
+- Supports text extraction from local files and remote resources
+- Returns extracted text along with metadata (file type, character count)
+- Integrates OpenTelemetry for observability (metrics + tracing)
+
+Key Components:
+- VisionService: gRPC servicer handling text extraction requests
+- extract_text_from_file: Extracts text from local files (PDF, image, etc.)
+- extract_text_from_url: Extracts text from remote URLs
+- grpc.server: Multi-threaded server for concurrent processing
+- OpenTelemetry: Captures request latency and request count
+
+Core Flow:
+1. Receive ExtractText request with correlation_id and metadata
+2. Extract file_path from metadata.files.filePath
+3. Determine source type (local file or URL)
+4. Perform text extraction using appropriate service
+5. Compute metadata (file type, character count)
+6. Return structured VisionResponse
+"""
+
+
 import grpc
 import logging
 from pathlib import Path

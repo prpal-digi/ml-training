@@ -1,3 +1,37 @@
+"""
+Guardrail gRPC Service (Async)
+
+This module implements an asynchronous gRPC server that evaluates user inputs
+against multiple guardrails (e.g., safety, compliance, policy) before allowing
+them to proceed to downstream systems such as LLMs or streaming pipelines.
+
+Overview:
+- Exposes GuardrailService with async CheckGuardrails RPC
+- Processes user queries through a GuardrailsPipeline
+- Returns structured results including allow/deny decision, reasons, issues,
+  and per-guardrail evaluation outputs
+- Integrates OpenTelemetry for metrics and tracing
+
+Key Components:
+- GuardrailService: gRPC servicer implementing validation logic
+- GuardrailsPipeline: Core engine executing multiple guardrail checks
+- Protobuf Struct: Flexible schema for issues and guardrail outputs
+- grpc.aio.server: Async gRPC server for high-concurrency handling
+- OpenTelemetry: Captures latency (histogram) and request counts
+
+Core Flow:
+1. Receive CheckGuardrails request with correlation_id and raw_query
+2. Pass query to GuardrailsPipeline for evaluation
+3. Collect:
+   - allowed (boolean decision)
+   - reason/message (explanations)
+   - issues (detected problems)
+   - guardrail_results (per-rule outputs)
+   - llm_info (optional model metadata)
+4. Convert results into protobuf-compatible structures
+5. Return GuardrailResponse to client
+"""
+
 import grpc
 from concurrent import futures
 import logging
