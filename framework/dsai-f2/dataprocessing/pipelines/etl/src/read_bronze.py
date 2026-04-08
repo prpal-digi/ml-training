@@ -1,5 +1,6 @@
 # read_bronze.py
 import os, sys
+from pyspark.sql import functions as F
 from pathlib import Path
 
 sys.setrecursionlimit(10000)
@@ -36,10 +37,11 @@ spark = SparkSession.builder \
 spark.sparkContext.setLogLevel("ERROR")
 
 print("\n" + "="*60)
-print("📦 BRONZE LAYER — s3a://bronze/orders")
+print("📦 BRONZE LAYER — s3a://bronze/competitor")
 print("="*60)
 
-df = spark.read.format("delta").load("s3a://bronze/orders")
+df = spark.read.format("delta").load("s3a://bronze/competitor")
+df.select(F.explode("results").alias("item")).select("item.summary").printSchema()
 
 print(f"\n📊 Total rows : {df.count()}")
 print(f"📋 Schema     : {df.schema.simpleString()}\n")
@@ -50,7 +52,7 @@ print("\n📜 Delta History (audit trail):")
 
 from delta.tables import DeltaTable
 
-dt = DeltaTable.forPath(spark, "s3a://bronze/orders")
+dt = DeltaTable.forPath(spark, "s3a://bronze/competitor")
 
 dt.history() \
   .select("version","timestamp","operation","operationParameters") \

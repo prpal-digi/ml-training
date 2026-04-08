@@ -38,11 +38,11 @@ class PipelineExecutor:
                 
                 # 1. Define the execution logic for the retry wrapper
                 def run_logic():
-                    # Har stage apna logic execute karega
+                    # every stage will execute its logic
                     return stage_instance.execute(current_df)
 
                 # 2. Execute with Retry Logic
-                # Agar koi network ya temporary issue hua toh auto-retry karega
+                # if any network or temporary issue occurs then auto-retry
                 new_df = self.retry_handler.execute_with_retry(run_logic)
                 
                 # 3. Safety Check: DataFrame Handover

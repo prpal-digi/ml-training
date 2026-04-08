@@ -155,3 +155,28 @@ connections:
     config:
       warehouse_path: "s3a://delta-warehouse/"
       catalog: "spark_catalog"
+
+  local_files:
+    description: "Local file system — root"
+    type: local
+    config:
+      base_path: "data/raw"
+
+  local_excel:
+    description: "Local Excel files"
+    type: local
+    config:
+      base_path: "data/raw/excel"      # ← points to excel folder
+
+  local_csv:
+    description: "Local CSV files"
+    type: local
+    config:
+      base_path: "data/raw/csv"        # ← points to csv folder
+
+  local_json:
+    description: "Local JSON files"
+    type: local
+    config:
+      base_path: "data/raw/json"       # ← points to json folder
+

@@ -33,7 +33,7 @@ monitoring:
   enable_stage_logging: true
 
 stages:
-  - jdbc_ingestion
+  - "{{source_stage}}"
   - audit_columns
   - quality_metrics
   - bronze_writer

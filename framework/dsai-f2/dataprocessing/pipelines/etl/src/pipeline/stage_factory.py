@@ -22,6 +22,7 @@ class StageFactory:
             stage_type: The alias of the stage (e.g., 'null_handler')
             stage_context: The StageContext object (Spark + Global Config)
         """
+        logger.info(f"🔍 Factory requested to create stage: '{stage_type}'")
         # 1. Look for Overrides (Power Feature)
         # Allows replacing a standard stage with a custom one via YAML
         full_config = stage_context.config

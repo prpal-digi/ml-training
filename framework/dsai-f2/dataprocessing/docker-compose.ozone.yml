@@ -8,7 +8,7 @@ x-ozone-common: &ozone-common
 
 services:
 
-  ozone-scm:
+  ozone-scm: # ozone-storage-container-manager
     <<: *ozone-common
     user: root
     container_name: ozone-scm
@@ -34,7 +34,7 @@ services:
       retries: 10
       start_period: 60s
 
-  ozone-om:
+  ozone-om: # ozone-metadata-manager
     <<: *ozone-common
     user: root
     container_name: ozone-om
@@ -61,7 +61,7 @@ services:
       retries: 10
       start_period: 90s
 
-  ozone-datanode:
+  ozone-datanode: # ozone-data-node (stores actual data)
     <<: *ozone-common
     user: root
     container_name: ozone-datanode
@@ -85,7 +85,7 @@ services:
       retries: 10
       start_period: 40s
 
-  ozone-s3g:
+  ozone-s3g: # ozone-s3-gateway
     <<: *ozone-common
     container_name: ozone-s3g
     hostname: ozone-s3g

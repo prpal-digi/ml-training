@@ -1,11 +1,4 @@
-# ==========================================================
 # STRUCTURED SILVER PIPELINE (Pattern 2)
-# ----------------------------------------------------------
-# Purpose: Cleaning & Validation of structured data.
-# Developer Note:
-# - Use this for Bronze-to-Silver movement of tabular data.
-# - Order is: Read -> Clean -> Validate -> Format -> Write.
-# ==========================================================
 
 pipeline_name: "structured_silver_pipeline"
 
@@ -24,4 +17,4 @@ stages:
 
     - duplicate_removal
 
-    - silver_writer  
+    - silver_writer_stage  

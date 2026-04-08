@@ -21,6 +21,7 @@ class StageContext:
         self.runtime_context = runtime_context
         self.logger = logging.getLogger("DataPipeline")
         self.dimensions = {}
+        self.temp_dfs = {}
 
     def get_connection(self, name: str):
         """Retrieves an initialized connection."""
@@ -35,3 +36,11 @@ class StageContext:
     def get_dimension(self, name: str):
         """Retrieves a cached dimension DataFrame."""
         return self.dimensions.get(name)
+
+    def set_temp_df(self, name: str, df):
+        """Caches a temporary DataFrame for later use in downstream stages."""
+        self.temp_dfs[name] = df
+
+    def get_temp_df(self, name: str):
+        """Retrieves a cached temporary DataFrame."""
+        return self.temp_dfs.get(name)

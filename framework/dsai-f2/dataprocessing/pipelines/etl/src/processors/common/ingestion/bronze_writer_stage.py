@@ -1,3 +1,4 @@
+# src/processors/common/writer/bronze_writer_stage.py
 """
 Persists raw data into the Bronze (Landing) layer.
 """
@@ -13,12 +14,23 @@ class BronzeWriterStage(BaseStage):
         path (str): Target path relative to connection base_path.
         save_mode (str): 'append' or 'overwrite'. Default: 'append'.
     """
+
     def execute(self, df: DataFrame) -> DataFrame:
         if df is None:
             self.logger.error("❌ No data to write to Bronze.")
             return None
 
         target_config = self.context.config.get("target", {})
+
+        def normalize_path(path: str) -> str:
+            # remove leading/trailing slashes
+            path = path.strip("/")
+
+            # ❌ remove accidental layer prefix
+            if path.startswith("bronze/"):
+                path = path.replace("bronze/", "", 1)
+
+            return path
 
         # ── Resolve path against connection base_path ──────────────
         relative_path = target_config.get("path") or self.params.get("path")
@@ -30,14 +42,10 @@ class BronzeWriterStage(BaseStage):
 
         if conn_name:
             conn = self.context.get_connection(conn_name)
-            print(f"[DEBUG] conn type: {type(conn)}")
-            print(f"[DEBUG] conn attrs: {dir(conn)}")
-            print(f"[DEBUG] has base_path: {hasattr(conn, 'base_path')}")
-            print(f"[DEBUG] has resolve_path: {hasattr(conn, 'resolve_path')}")
 
             # ✅ Use resolve_path() — base_path is an attribute not in connect() dict
             if hasattr(conn, "resolve_path"):
-                full_path = conn.resolve_path(relative_path)
+                full_path = conn.resolve_path(normalize_path(relative_path))
                 self.logger.info(
                     f"🔗 Resolved path via connection '{conn_name}': "
                     f"{relative_path} → {full_path}"
@@ -45,20 +53,20 @@ class BronzeWriterStage(BaseStage):
             elif hasattr(conn, "base_path") and conn.base_path:
                 # Fallback — manual join if resolve_path not available
                 base = conn.base_path.rstrip("/")
-                rel  = relative_path.lstrip("/")
+                rel  = normalize_path(relative_path)
                 full_path = f"{base}/{rel}"
                 self.logger.info(
                     f"🔗 Joined base_path + path: {full_path}"
                 )
             else:
                 # Local connection or no base_path — use path as-is
-                full_path = relative_path
+                full_path = normalize_path(relative_path)
                 self.logger.warning(
                     f"⚠️  No base_path on connection '{conn_name}' — "
                     f"using raw path: {full_path}"
                 )
         else:
-            full_path = relative_path
+            full_path = normalize_path(relative_path)
             self.logger.warning(f"⚠️  No connection configured — using raw path: {full_path}")
 
         # ── Write options ───────────────────────────────────────────

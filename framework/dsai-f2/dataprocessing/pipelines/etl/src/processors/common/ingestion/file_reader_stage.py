@@ -18,16 +18,18 @@ class BronzeReaderStage(BaseStage):
         conn_name = source_config.get("connection")
         if conn_name:
             conn = self.context.get_connection(conn_name)
-            try:
-                conn_config = conn.get_connection()
-                if "base_path" in conn_config:
-                    base_path = conn_config["base_path"]
-                    import os
-                    path = os.path.join(base_path, path).replace("\\", "/")
-            except Exception as e:
-                self.logger.warning(f"Could not fetch connection details for {conn_name}: {e}")
+            
+            if hasattr(conn, "resolve_path"):
+                path = conn.resolve_path(path)
+                self.logger.info(f"🔗 Resolved reader path via '{conn_name}': {path}")
+            elif hasattr(conn, "base_path") and conn.base_path:
+                base = conn.base_path.rstrip("/")
+                rel = path.lstrip("/")
+                path = f"{base}/{rel}"
+            else:
+                self.logger.warning(f"⚠️ No base_path on connection '{conn_name}'")
 
-        self.logger.info(f"📂 Reading Bronze data from {path}")
+        self.logger.info(f"📂 Reading Bronze data from {path} [format={format_type}]")
 
         df = self.spark.read.format(format_type).load(path)
 

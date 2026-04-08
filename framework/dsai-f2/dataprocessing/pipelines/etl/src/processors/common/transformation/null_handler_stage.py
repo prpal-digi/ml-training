@@ -93,8 +93,9 @@ class NullHandlerStage(BaseStage):
                         final_bad_records_path = bad_records_path
 
                     self.logger.warning(f"Writing bad records to: {final_bad_records_path}")
-                    invalid_df.write.mode("append").parquet(final_bad_records_path)
-                    self.logger.info("Bad records successfully written.")
+                    invalid_df.write.mode("append").format("delta").save(final_bad_records_path)
+                    self.logger.info("Bad records successfully written as Delta table.")
+
 
                 except Exception as e:
                     self.logger.error(f"Failed to write bad records: {e}")

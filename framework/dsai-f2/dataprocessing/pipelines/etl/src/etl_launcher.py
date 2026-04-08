@@ -7,6 +7,8 @@ Usage: python etl_launcher.py --env dev --job client_a/orders_silver_job
 
 import argparse
 import sys
+sys.setrecursionlimit(10000)
+
 import importlib
 import os
 import traceback
@@ -49,31 +51,55 @@ from common.core.utils.config_loader import ConfigLoader as CommonConfigLoader
 # Initialize Logger
 logger = get_logger("ETL_Launcher")
 
+# =============================================================
+# Replace your existing load_processors() in etl_launcher.py
+# with this version.
+#
+# The key change: failed imports now log at ERROR level (not debug),
+# so you can see exactly which file failed and why when a stage
+# doesn't register.
+# =============================================================
+
 def load_processors():
     """
     Dynamically discovers and imports all processors (Generic & Custom).
     This ensures all Stage classes are registered in the StageRegistry
     before the PipelineBuilder starts.
     """
-    # Root path of the processors directory
-    base_path = os.path.dirname(__file__) #src
-    processors_path = os.path.join(base_path, "processors") #src/processors
-    
+    base_path       = os.path.dirname(__file__)           # src/
+    processors_path = os.path.join(base_path, "processors")
+
     logger.info("Discovering and registering processors...")
-    
-    # Walk through all subdirectories (common, custom, etc.)
+
+    failed_imports  = []
+    success_imports = []
+
     for root, _, files in os.walk(processors_path):
         for file in files:
             if file.endswith(".py") and not file.startswith("__"):
-                # Convert file system path to python module path
-                rel_path = os.path.relpath(os.path.join(root, file), base_path)
+                rel_path    = os.path.relpath(os.path.join(root, file), base_path)
                 module_name = "src." + rel_path.replace(os.path.sep, ".").replace(".py", "")
-                
+
                 try:
                     importlib.import_module(module_name)
-                    logger.debug(f"Successfully registered: {module_name}")
+                    success_imports.append(module_name)
+                    logger.debug(f"Registered: {module_name}")
                 except Exception as e:
-                    logger.error(f"Failed to register processor {module_name}: {str(e)}")
+                    # Log at ERROR level so you always see failures
+                    logger.error(
+                        f"IMPORT FAILED: {module_name}\n"
+                        f"  Error: {type(e).__name__}: {e}"
+                    )
+                    failed_imports.append((module_name, str(e)))
+
+    logger.info(f"Processor discovery complete: "
+                f"{len(success_imports)} loaded, "
+                f"{len(failed_imports)} failed.")
+
+    if failed_imports:
+        logger.error("Failed imports (stages in these files will NOT be available):")
+        for module, err in failed_imports:
+            logger.error(f"  - {module}: {err}")
 
 def main():
     # 1. Parse Command Line Arguments
