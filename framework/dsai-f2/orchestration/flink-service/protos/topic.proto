@@ -10,7 +10,7 @@ option java_outer_classname = "TopicProto";
 service TopicService {
   rpc ClassifyTopic (FlinkEvent) returns (TopicModelOutput);
 }
-
+// Uniform FlinkEvent — same as all other services
 message FlinkEvent {
   string correlation_id = 1;
   string user_id = 2;

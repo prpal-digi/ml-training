@@ -13,6 +13,39 @@ from config.constants import HOST_DOCKER_INTERNAL, TOPIC_CLIENT_PORT
 logger = logging.getLogger(__name__)
 
 class TopicClient:
+    """
+    TopicClient is an asynchronous gRPC client used to interact with the
+    Topic Classification service.
+
+    Responsibilities:
+    - Establishes a connection to the topic service using a shared channel pool
+    - Sends text data for topic classification using a standardized FlinkEvent request
+    - Processes gRPC responses and converts them into structured Python dictionaries
+    - Logs connection status, results, and errors for monitoring
+
+    Key Features:
+    - Async communication using grpc.aio for non-blocking execution
+    - Efficient channel reuse via centralized channel pooling
+    - Standardized request/response structure across services
+    - Lightweight result parsing for quick downstream consumption
+    - Handles timeout and gRPC-specific errors gracefully
+
+    Methods:
+    - _connect(): Initializes gRPC channel and stub for topic service
+    - classify(payload): Sends input data and returns topic classification result
+    - close(): Closes the gRPC channel if initialized
+
+    Output Format:
+    - correlation_id: Unique identifier for tracking the request
+    - primary_topic: Predicted topic label
+    - confidence_score: Confidence score of the prediction
+
+    Notes:
+    - Designed for integration in async pipelines and microservices architecture
+    - Uses protobuf-generated classes for request and response handling
+    - Metadata is passed directly without Struct conversion
+    """
+
     def __init__(self, host: str = HOST_DOCKER_INTERNAL, port: int = TOPIC_CLIENT_PORT):
         """
         Initialize the Topic gRPC client.

@@ -71,7 +71,65 @@ logger.info(f"✅ Kafka Producer connected to {KAFKA_BOOTSTRAP}")
 
 # ============ ROUTER LOGIC ============
 class OrchestrationRouter:
+    """
+  OrchestrationRouter is a dynamic routing and orchestration layer responsible for
+    directing incoming requests to appropriate downstream agents based on topic classification.
 
+    Responsibilities:
+    - Loads routing and agent configurations from a YAML file
+    - Extracts topic labels from incoming request metadata
+    - Maps extracted labels to corresponding agent routes
+    - Executes multiple agent calls asynchronously in parallel
+    - Aggregates, normalizes, and merges responses from different agents
+    - Handles failures gracefully and provides structured error reporting
+
+    Key Features:
+    - Config-driven routing (no hardcoding of agent logic)
+    - Dynamic label-to-agent mapping for flexible extensibility
+    - Parallel execution using asyncio.gather for improved performance
+    - Standardized response structure across heterogeneous agents
+    - Fallback mechanisms when no labels or routes are found (default → "rag")
+    - Robust error handling for HTTP and unexpected failures
+
+    Workflow:
+    1. Extract topic labels from request metadata (primary + candidate labels)
+    2. Map labels to agent routes using configuration
+    3. Prepare a unified payload for all target agents
+    4. Execute agent calls concurrently using aiohttp
+    5. Collect and normalize individual agent responses
+    6. Merge outputs into a single aggregated response
+    7. Return final structured response with metadata and errors (if any)
+
+    Methods:
+    - _extract_labels(metadata): Extracts topic labels from request metadata
+    - _detect_routes(labels): Maps labels to configured agent routes
+    - _call_agent(session, agent_name, payload): Calls a single agent endpoint
+    - process_message_async_orchestration(request): Main orchestration entry point
+
+    Input Format:
+    - correlation_id: Unique identifier for request tracking
+    - raw_query: User query text
+    - metadata.agents.topic_model:
+        - primary_topic: Main predicted topic
+        - candidate_labels: Alternative topic labels
+
+    Output Format:
+    - correlation_id: Request identifier
+    - raw_query: Original query
+    - metadata:
+        - final_answer: Combined response from all successful agents
+        - agents_called: List of invoked agents
+        - agents_successful: Successfully completed agents
+        - data: Individual agent responses
+        - errors: List of failed agent errors (if any)
+        - original_labels: Extracted topic labels
+
+    Notes:
+    - Designed for scalable microservices and multi-agent architectures
+    - Easily extensible by updating YAML configuration (no code changes required)
+    - Uses aiohttp for async HTTP communication with downstream services
+    - Critical to use asyncio.gather for parallel execution (not session.gather)
+    """
     def __init__(self):
         self.routing_map = ROUTING_MAP
         self.agent_urls  = AGENT_URLS

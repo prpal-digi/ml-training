@@ -10,8 +10,30 @@ from google.protobuf.struct_pb2 import Struct
 from config.constants import HOST_DOCKER_INTERNAL,ANOMALY_CLIENT_PORT
 logger = logging.getLogger(__name__)
 
-
 class AnomalyClient:
+    
+    """
+    AnomalyClient is an asynchronous gRPC client used to communicate with the
+    Anomaly Detection Service.
+
+    Responsibilities:
+    - Establishes a connection to the anomaly service using a shared channel pool
+    - Sends event data (FlinkEvent) for anomaly detection
+    - Converts Python dictionaries into protobuf Struct format for metadata
+    - Handles gRPC responses and formats them into Python dictionaries
+    - Logs success and failure states for observability
+
+    Key Features:
+    - Async support using grpc.aio
+    - Reusable connection via channel pooling
+    - Standardized request structure across services
+    - Robust error handling for gRPC and general exceptions
+
+    Methods:
+    - _connect(): Initializes gRPC channel and stub
+    - detect(payload): Sends data for anomaly detection and returns result
+    - close(): Closes the gRPC channel
+    """
     def __init__(self, host: str = HOST_DOCKER_INTERNAL, port: int = ANOMALY_CLIENT_PORT):
         self.address = f"{host}:{port}"
         self.channel = None
@@ -29,11 +51,11 @@ class AnomalyClient:
 
     async def detect(self, payload: Dict[str, Any]) -> Dict[str, Any]:
         try:
-            # ✅ Build metadata Struct — anomaly_features lives inside metadata
+            # Build metadata Struct — anomaly_features lives inside metadata
             meta = Struct()
             meta.update(payload.get("metadata", {}))
 
-            # ✅ Uniform FlinkEvent request — same pattern as all other clients
+            # Uniform FlinkEvent request — same pattern as all other clients
             request = anomaly_pb2.FlinkEvent(
                 correlation_id=payload.get("correlation_id", ""),
                 user_id=payload.get("user_id", ""),

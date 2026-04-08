@@ -10,6 +10,7 @@ option java_outer_classname = "NERProto";
 service NERService {
   rpc ExtractEntities (FlinkEvent) returns (EntityOutput);
 }
+// Uniform FlinkEvent — same as all other services
 
 message FlinkEvent {
   string correlation_id = 1;

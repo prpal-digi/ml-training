@@ -1,3 +1,33 @@
+"""
+Sentiment Analysis gRPC Service
+
+This module implements an asynchronous gRPC service for analyzing the sentiment
+of user-provided text using an LLM or NLP-based classification model.
+
+Overview:
+- Exposes SentimentService with AnalyzeSentiment RPC
+- Processes raw text input to classify sentiment (e.g., POSITIVE, NEGATIVE, NEUTRAL)
+- Selects the dominant sentiment based on confidence scores
+- Returns overall sentiment along with confidence score
+- Integrates OpenTelemetry for observability (metrics + tracing)
+
+Key Components:
+- SentimentService: gRPC servicer handling sentiment analysis requests
+- run_sentiment_classification: Core async inference function for classification
+- LLM_RESOLVED_CONFIG: Provides allowed sentiment labels
+- grpc.aio.server: Async server for high-concurrency processing
+- OpenTelemetry: Tracks request latency and request count
+
+Core Flow:
+1. Receive AnalyzeSentiment request with correlation_id and raw_query
+2. Run sentiment classification model on input text
+3. Normalize model output into label-score mapping
+4. Identify highest confidence sentiment (primary_sentiment)
+5. Validate sentiment against configured labels
+6. Build and return SentimentOutput response
+"""
+
+
 import grpc
 from concurrent import futures
 import logging

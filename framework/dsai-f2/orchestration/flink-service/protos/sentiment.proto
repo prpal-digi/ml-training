@@ -11,6 +11,7 @@ service SentimentService {
   rpc AnalyzeSentiment (FlinkEvent) returns (SentimentOutput);
 }
 
+// Uniform FlinkEvent — same as all other services
 message FlinkEvent {
   string correlation_id = 1;
   string user_id = 2;

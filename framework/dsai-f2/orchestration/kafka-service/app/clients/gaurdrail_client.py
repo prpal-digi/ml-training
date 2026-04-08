@@ -14,6 +14,41 @@ logger = logging.getLogger(__name__)
 
 
 class GuardrailClient:
+    """
+    GuardrailClient is a synchronous gRPC client used to interact with the
+    Guardrail service for validating user inputs against safety and policy rules.
+
+    Responsibilities:
+    - Establishes a connection to the Guardrail service via gRPC
+    - Sends user queries for validation and compliance checks
+    - Interprets guardrail responses (allowed/blocked with reasons)
+    - Ensures system resilience by failing open if the service is unavailable
+    - Logs validation outcomes and errors for monitoring
+
+    Key Features:
+    - Lightweight synchronous gRPC client (grpc)
+    - Fast validation with short timeout (10s)
+    - Fail-open design to prevent pipeline disruption
+    - Structured response for downstream decision-making
+    - Robust error handling for gRPC and unexpected failures
+
+    Methods:
+    - _connect(): Initializes gRPC channel and stub for Guardrail service
+    - check(correlation_id, user_id, raw_query): Performs guardrail validation
+    - close(): Closes the gRPC channel
+
+    Output Format:
+    - allowed: Boolean indicating if the request is permitted
+    - reason: Explanation for decision or error (if any)
+    - message: Optional user-facing message
+    - blocked_by: Source of restriction (if applicable)
+
+    Notes:
+    - Designed to be used before downstream processing (e.g., LLM, agents)
+    - Uses fail-open strategy: allows requests if guardrail service fails
+    - Does not use async since guardrail checks are typically low-latency
+    """
+
     def __init__(self, host: str = HOST_DOCKER_INTERNAL, port: int = GUARDRAIL_CLIENT_PORT):
         self.address = f"{host}:{port}"
         self.channel = None
