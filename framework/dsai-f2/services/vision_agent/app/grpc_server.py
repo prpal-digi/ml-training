@@ -1,0 +1,128 @@
+import grpc
+import logging
+from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor
+import time
+from app.proto import vision_pb2
+from app.proto import vision_pb2_grpc
+from app.services.vision_service import extract_text_from_file, extract_text_from_url
+from app.config.constants import GRPC_HOST, GRPC_PORT
+from otel import setup_otel, get_tracer,get_meter
+setup_otel("topic-agent")
+logging.basicConfig(
+    level=logging.INFO,
+    format='%(asctime)s - Vision - %(levelname)s - %(message)s'
+)
+logger = logging.getLogger(__name__)
+tracer = get_tracer(__name__)
+meter  = get_meter(__name__)
+
+# ✅ Define histogram once at module level — records response time distribution
+request_duration = meter.create_histogram(
+    name="grpc.server.duration",
+    description="gRPC request duration in milliseconds",
+    unit="ms"
+)
+
+# ✅ Optional — count total requests
+request_counter = meter.create_counter(
+    name="grpc.server.requests.total",
+    description="Total number of gRPC requests received"
+)
+
+# ✅ Define histogram once at module level — records response time distribution
+request_duration = meter.create_histogram(
+    name="grpc.server.duration",
+    description="gRPC request duration in milliseconds",
+    unit="ms"
+)
+
+# ✅ Optional — count total requests
+request_counter = meter.create_counter(
+    name="grpc.server.requests.total",
+    description="Total number of gRPC requests received"
+)
+
+class VisionService(vision_pb2_grpc.VisionServiceServicer):
+
+    def ExtractText(self, request, context):
+        start = time.time()
+
+        logger.info(f"[➡️ Vision] Request ID: {request.correlation_id}")
+
+        # ✅ Extract file_path from metadata.files.filepath
+        try:
+            file_path = request.metadata["files"]["filePath"]
+        except (KeyError, TypeError, ValueError):
+            file_path = None 
+
+        if not file_path:
+            logger.error("❌ file_path not found in metadata.files.filepath")
+            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
+            context.set_details("file_path not found. Expected metadata.files.filepath")
+            return vision_pb2.VisionResponse(
+                correlation_id=request.correlation_id,
+                success=False,
+                error="file_path not found. Expected metadata.files.filepath"
+            )
+
+        logger.info(f"📁 File path: {file_path}")
+
+        try:
+            if file_path.startswith("http://") or file_path.startswith("https://"):
+                 extracted_text, file_type = extract_text_from_url(file_path)
+            else:
+                extracted_text, file_type = extract_text_from_file(file_path)
+            logger.info(request_duration.record((time.time() - start) * 1000,
+             {"method": "Vision", "status": "success"}))
+            logger.info(f"[✅ Vision] Extracted {len(extracted_text)} chars | type: {file_type}")
+
+            return vision_pb2.VisionResponse(
+                correlation_id=request.correlation_id,
+                extracted_text=extracted_text,
+                file_type=file_type,
+                char_count=len(extracted_text),
+                success=True
+            )
+
+        except FileNotFoundError as e:
+            logger.error(f"❌ File not found: {e}")
+            context.set_code(grpc.StatusCode.NOT_FOUND)
+            context.set_details(str(e))
+            return vision_pb2.VisionResponse(
+                correlation_id=request.correlation_id,
+                success=False, error=str(e)
+            )
+
+        except ValueError as e:
+            logger.error(f"❌ Unsupported format: {e}")
+            context.set_code(grpc.StatusCode.INVALID_ARGUMENT)
+            context.set_details(str(e))
+            return vision_pb2.VisionResponse(
+                correlation_id=request.correlation_id,
+                success=False, error=str(e)
+            )
+
+        except Exception as e:
+            logger.error(f"❌ Vision extraction failed: {e}")
+            context.set_code(grpc.StatusCode.INTERNAL)
+            context.set_details(str(e))
+            return vision_pb2.VisionResponse(
+                correlation_id=request.correlation_id,
+                success=False, error=str(e)
+            )
+
+
+def serve():
+    server = grpc.server(ThreadPoolExecutor(max_workers=10))
+    vision_pb2_grpc.add_VisionServiceServicer_to_server(VisionService(), server)
+    address = f"{GRPC_HOST}:{GRPC_PORT}"
+    server.add_insecure_port(address)
+    logger.info(f"🚀 Vision gRPC Server starting on {address}")
+    server.start()
+    logger.info("✅ Vision gRPC Server running on port 50057")
+    server.wait_for_termination()
+
+
+if __name__ == "__main__":
+    serve()
