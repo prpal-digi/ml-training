@@ -96,21 +96,28 @@ class DatabaseConnection:
     Reads configuration from config.yml based on APP_ENV in .env
     """
 
-    def __init__(self, env: str = None, pool_size: int = 10, max_overflow: int = 20, 
-                 pool_timeout: int = 30, pool_recycle: int = 1800):
+    def __init__(self, env: str = None):
         """
         Initialize database connection
         
         Args:
             env: Environment name from config.yml (optional, uses settings.APP_ENV if None)
-            pool_size: Database connection pool size (default: 10)
-            max_overflow: Max overflow connections (default: 20)
-            pool_timeout: Pool timeout in seconds (default: 30)
-            pool_recycle: Recycle connections after N seconds (default: 1800)
+        
+        Pool configuration is loaded from environment variables:
+            DB_POOL_SIZE: Database connection pool size (default: 10)
+            DB_MAX_OVERFLOW: Max overflow connections (default: 20)
+            DB_POOL_TIMEOUT: Pool timeout in seconds (default: 30)
+            DB_POOL_RECYCLE: Recycle connections after N seconds (default: 1800)
         """
         self.env = env or settings.APP_ENV
         self.config = load_config(self.env)
         self.db_settings = self.config["database"]
+        
+        # Read pool configuration from environment variables
+        pool_size = int(os.getenv("DB_POOL_SIZE", "10"))
+        max_overflow = int(os.getenv("DB_MAX_OVERFLOW", "20"))
+        pool_timeout = int(os.getenv("DB_POOL_TIMEOUT", "30"))
+        pool_recycle = int(os.getenv("DB_POOL_RECYCLE", "1800"))
         
         # Build SQLAlchemy URL
         self.database_url = self._build_database_url()
