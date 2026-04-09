@@ -41,8 +41,13 @@ from app.proto import guardrail_pb2
 from app.proto import guardrail_pb2_grpc
 from app.gaurdrail.pipeline import GuardrailsPipeline
 from google.protobuf.struct_pb2 import Struct
+
+import sys
+import os
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from otel import setup_otel, get_tracer,get_meter
-from config.config import GUARDRAIL_CLIENT_PORT
+from app.config.config import GUARDRAIL_CLIENT_PORT
 setup_otel("gaurdrail-agent")
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

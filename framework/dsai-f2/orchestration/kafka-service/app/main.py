@@ -67,6 +67,10 @@ import logging
 from fastapi import FastAPI
 import sys
 from pathlib import Path
+import sys
+import os
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from otel import setup_otel, get_tracer,get_meter
 import time
 setup_otel("kafka-agent")

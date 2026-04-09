@@ -17,7 +17,7 @@ RUN mkdir -p ./app/proto && \
     touch ./app/proto/__init__.py
 
 COPY app ./app
-
+COPY otel.py .
 EXPOSE 50054
 
 

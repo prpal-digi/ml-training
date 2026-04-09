@@ -26,8 +26,6 @@ Core Flow:
 5. Compute metadata (file type, character count)
 6. Return structured VisionResponse
 """
-
-
 import grpc
 import logging
 from pathlib import Path
@@ -37,6 +35,10 @@ from app.proto import vision_pb2
 from app.proto import vision_pb2_grpc
 from app.services.vision_service import extract_text_from_file, extract_text_from_url
 from app.config.constants import GRPC_HOST, GRPC_PORT
+import sys
+import os
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from otel import setup_otel, get_tracer,get_meter
 setup_otel("topic-agent")
 logging.basicConfig(

@@ -8,18 +8,19 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY protos/ ./protos/
 
 # Generate gRPC files
-RUN mkdir -p ./app/proto && \
+RUN mkdir -p app/proto && \
     python -m grpc_tools.protoc \
         -I./protos \
         --python_out=./app/proto \
         --grpc_python_out=./app/proto \
         ./protos/sentiment.proto && \
     sed -i 's/^import sentiment_pb2 as sentiment__pb2/from . import sentiment_pb2 as sentiment__pb2/' \
-        ./app/proto/sentiment_pb2_grpc.py && \
+        app/proto/sentiment_pb2_grpc.py && \
     touch ./app/proto/__init__.py && \
     echo "✅ Sentiment proto generated"
 
-COPY app ./app
+COPY app/ ./app/
+COPY otel.py .
 
 # Create __init__.py files
 RUN touch app/__init__.py && \

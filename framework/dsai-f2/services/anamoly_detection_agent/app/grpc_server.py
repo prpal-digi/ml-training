@@ -39,8 +39,12 @@ from app.proto import anomaly_pb2
 from app.proto import anomaly_pb2_grpc
 from app.agents.inference import run_anomaly_model
 from app.config.config import ANOMALY_MODEL_CONFIG
+import sys
+import os
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from otel import setup_otel, get_tracer,get_meter
-from config.config import ANOMALY_CLIENT_PORT
+from app.config.config import ANOMALY_CLIENT_PORT
 setup_otel("anamoly-agent")
 logger = logging.getLogger(__name__)
 

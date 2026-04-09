@@ -37,6 +37,10 @@ from app.proto import sentiment_pb2
 from app.proto import sentiment_pb2_grpc
 from app.streams.inference import run_sentiment_classification
 from app.config.llm_loader import LLM_RESOLVED_CONFIG
+import sys
+import os
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from otel import setup_otel, get_tracer,get_meter
 from config.config import SENTIMENT_CLIENT_PORT
 setup_otel("sentiment-agent")

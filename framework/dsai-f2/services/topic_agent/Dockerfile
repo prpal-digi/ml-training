@@ -28,7 +28,7 @@ RUN sed -i 's/^import topic_pb2 as topic__pb2/from . import topic_pb2 as topic__
 
 # Copy application code
 COPY app/ ./app/
-
+COPY otel.py .
 # Create __init__.py files
 RUN touch app/__init__.py && \
     echo "from . import topic_pb2" > app/proto/__init__.py && \

@@ -41,6 +41,10 @@ from app.proto import topic_pb2_grpc
 from app.streams.inference import run_zero_shot_classification
 from app.config.config import MODEL_CONFIG
 from app.config.constants import LABEL, SCORE, LABELS, SCORES, PORT    
+import sys
+import os
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from otel import setup_otel, get_tracer,get_meter
 setup_otel("topic-agent")
 
