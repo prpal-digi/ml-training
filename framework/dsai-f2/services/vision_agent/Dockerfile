@@ -25,7 +25,7 @@ RUN pip install --no-cache-dir --upgrade pip && \
 # Copy app and protos
 COPY app/ ./app/
 COPY protos/ ./protos/
-
+COPY otel.py .
 # ✅ Generate proto pb2 files into app/proto
 RUN mkdir -p ./app/proto && \
     python -m grpc_tools.protoc \

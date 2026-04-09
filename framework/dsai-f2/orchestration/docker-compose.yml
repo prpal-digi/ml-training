@@ -2,6 +2,8 @@
 networks:
   framework-network:
     driver: bridge
+  telemetry_otel-network:
+    external: true   
  
 services:
   # ============================================================================
@@ -115,6 +117,7 @@ services:
         condition: service_completed_successfully
     networks:
       - framework-network
+      - telemetry_otel-network 
  
   flink-jobmanager:
     build:
@@ -131,6 +134,7 @@ services:
         taskmanager.numberOfTaskSlots: 2
     networks:
       - framework-network
+      
     restart: unless-stopped
  
   flink-taskmanager:
@@ -183,6 +187,7 @@ services:
         condition: service_started
     networks:
       - framework-network
+      - telemetry_otel-network 
     command: >
       bash -c "
       echo 'Waiting for Flink cluster...' && 
@@ -224,3 +229,4 @@ services:
         condition: service_completed_successfully
     networks:
       - framework-network
+      - telemetry_otel-network 

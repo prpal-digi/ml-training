@@ -56,6 +56,8 @@ from config.constants import NER_SERVICE_HOST, NER_SERVICE_PORT,KAFKA_BOOTSTRAP,
 from config.constants import VISION_SERVICE_HOST, VISION_SERVICE_PORT, ANOMALY_SERVICE_HOST,ANOMALY_SERVICE_PORT
 import sys
 import os
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from otel import setup_otel, get_tracer,get_meter
 setup_otel("flink-agent")
 logger = logging.getLogger(__name__)

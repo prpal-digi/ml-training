@@ -13,6 +13,10 @@ import logging
 from kafka import KafkaConsumer, KafkaProducer
 from fastapi import FastAPI
 import time
+import sys
+import os
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from otel import setup_otel, get_tracer,get_meter
 setup_otel("router-agent")
 logger = logging.getLogger(__name__)
