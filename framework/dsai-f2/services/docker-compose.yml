@@ -119,7 +119,7 @@ services:
       dockerfile: Dockerfile
     container_name: gaurdrail_agent
     ports:
-      - "50055-50055"
+      - "50055:50055"
     environment:
       PYTHONUNBUFFERED: 1
     networks:

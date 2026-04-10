@@ -42,7 +42,7 @@ import os
 
 sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from otel import setup_otel, get_tracer,get_meter
-from config.config import SENTIMENT_CLIENT_PORT
+from app.config.config import SENTIMENT_CLIENT_PORT
 setup_otel("sentiment-agent")
 tracer = get_tracer(__name__)
 labels = LLM_RESOLVED_CONFIG["labels"]
@@ -96,7 +96,8 @@ class SentimentService(sentiment_pb2_grpc.SentimentServiceServicer):
             if primary_sentiment not in labels:
                 primary_sentiment = "NEUTRAL"
             duration_ms = (time.time() - start) * 1000
-            request_duration.record(duration_ms,f"[✅ Sentiment] Classified as {primary_sentiment}")
+            request_duration.record(duration_ms, {"sentiment": primary_sentiment})
+
             logger.info(f"[✅ Sentiment] Classified as {primary_sentiment} "
                        f"with confidence {confidence_score:.4f} for ID: {request.correlation_id}")
 
