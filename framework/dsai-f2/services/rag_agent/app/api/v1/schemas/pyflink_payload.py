@@ -10,7 +10,7 @@ class FilePayload(BaseModel):
     size: Optional[int] = None
     content: Optional[str] = None
     access_level: Optional[str] = Field(
-        default=None, description="public or private"
+        default=None, description="public or private or temp"
     )
     storage_provider_id: Optional[str] = None
     file_path: Optional[str] = None
@@ -37,3 +37,6 @@ class PyFlinkPayload(BaseModel):
     raw_text_query: Optional[str] = None
     #result: Optional[Result] = None
     files: Optional[List[FilePayload]] = None
+    conversation_type: Optional[str] = Field(
+        default=None, description="public or private or temp"
+    )

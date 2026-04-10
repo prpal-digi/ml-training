@@ -15,6 +15,7 @@ class RAGRequest:
 
     query: Optional[str]
     files: List[FileMeta]
+    conversation_type: Optional[str]
 
     persist: bool
     request_type: str  # injection | retrieval | mixed

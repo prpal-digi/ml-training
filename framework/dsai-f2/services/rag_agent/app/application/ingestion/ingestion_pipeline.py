@@ -9,7 +9,7 @@ class IngestionPipeline:
         self.embedder = embedder
         self.vector_store = vector_store
 
-    def run(self, collection_name: str, files: list):
+    def run(self, collection_name: str, files: list, tenant_id: str, user_id: str):
         all_chunks = []
         all_metadata = []
         all_ids = []
@@ -23,8 +23,10 @@ class IngestionPipeline:
             for idx, chunk in enumerate(chunks):
                 all_chunks.append(chunk)
                 all_metadata.append({
-                    "file_name": file.file_name,
+                    #"file_name": file.file_name,
                     "chunk_index": idx,
+                    "tenant_id": tenant_id,
+                    "user_id": user_id,
                     "access_level": file.access_level,
                     "text": chunk
                 })

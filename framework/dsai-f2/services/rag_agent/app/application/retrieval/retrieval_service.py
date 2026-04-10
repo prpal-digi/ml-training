@@ -3,6 +3,7 @@ from app.factories.vector_store_factory import VectorStoreFactory
 from app.domain.models.retrieval_result import RetrievalResult
 from app.application.retrieval.context_builder import build_context
 from qdrant_client.models import Filter, FieldCondition, MatchValue
+from app.application.retrieval.filter_builder import QdrantFilterBuilder
 from app.application.rerank.rerank_service import RerankService
 
 
@@ -17,37 +18,25 @@ class RetrievalService:
         self,
         collection_name: str,
         query: str,
+        conversation_type: str,
         tenant_id: str,
         user_id: str | None,
         top_k: int = 5
         ) -> dict:
 
         # 1. Embed query
-        query_vector = self.embedder.embed([query])[0]
+        query_vector =  self.embedder.embed([query])[0]
 
         # 2. Collection guard
         if not self.vector_store.collection_exists(collection_name):
             return {"context": "", "hits": []}
 
         # 3. Metadata filter
-        qdrant_filter = Filter(
-            must=[
-                FieldCondition(
-                    key="tenant_id",
-                    match=MatchValue(value=tenant_id)
-                )
-            ],
-            should=[
-                FieldCondition(
-                    key="access_level",
-                    match=MatchValue(value="public")
-                ),
-                FieldCondition(
-                    key="user_id",
-                    match=MatchValue(value=user_id)
-                )
-            ]
-        )
+        qdrant_filter = QdrantFilterBuilder.build_qdrant_filter(
+                            tenant_id=tenant_id,
+                            user_id=user_id,
+                            conversation_type=conversation_type
+                    )
 
         # 4. Vector search with filter
         results = self.vector_store.search(
@@ -56,6 +45,7 @@ class RetrievalService:
             top_k=top_k,
             filters=qdrant_filter
         )
+        
 
         # 5. Normalize
         retrieval_results = [
@@ -78,12 +68,37 @@ class RetrievalService:
             reranked_results
             if reranked_results
             else retrieval_results
-        )
+        )# 🔒 Handle empty case FIRST
 
+
+        if not final_results:
+            print("==== RETRIEVAL DEBUG ====")
+            print("Collection:", collection_name)
+            print("Tenant:", tenant_id)
+            print("User:", user_id)
+            print("Hits: 0")
+            
+            return {
+                "context": "",
+                "hits": []
+            }
+
+        
+        
+        # ✅ Now safe
         context = build_context(final_results)
+
+        print("==== RETRIEVAL DEBUG ====")
+        print("Collection:", collection_name)
+        print("Tenant:", tenant_id)
+        print("User:", user_id)
+        print("Hits:", len(final_results))
+        print("Context Preview:", context[:300])
 
         return {
             "context": context,
-            #"hits": retrieval_results
-            "hits": reranked_results
+            "hits": final_results
         }
+    
+
+

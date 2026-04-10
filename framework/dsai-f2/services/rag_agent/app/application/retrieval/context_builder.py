@@ -1,11 +1,12 @@
 def build_context(results: list) -> str:
-    """
-    Convert retrieved chunks into a single context string
-    """
     context_parts = []
 
     for r in results:
-        text = r.payload.get("text") or r.payload.get("file_name", "")
-        context_parts.append(text)
+        text = r.payload.get("text")
 
-    return "\n---\n".join(context_parts)
+        if not text:
+            continue  # skip garbage
+
+        context_parts.append(text.strip())
+
+    return "\n\n---\n\n".join(context_parts)

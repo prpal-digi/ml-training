@@ -39,12 +39,15 @@ class RAGApplicationService:
 
         # 1️⃣ Resolve collection context
         collection_ctx = CollectionResolver.resolve(rag_request)
-
+    
+    
         # 2️⃣ Ingestion (optional)
         if rag_request.request_type in ("injection", "mixed"):
             self.ingestion_service.ingest(
                 collection_name=collection_ctx.collection_name,
-                files=rag_request.files
+                files=rag_request.files,
+                tenant_id=rag_request.tenant_id,
+                user_id=rag_request.user_id
             )
 
         retrieval_output = None
@@ -57,9 +60,16 @@ class RAGApplicationService:
             retrieval_output = self.retrieval_service.retrieve(
                 collection_name=collection_ctx.collection_name,
                 query=rag_request.query,
+                conversation_type=rag_request.conversation_type,
                 tenant_id=rag_request.tenant_id,
                 user_id=rag_request.user_id
             )
+
+            if not retrieval_output["hits"]:
+                return {
+                    "retrieval": retrieval_output,
+                    "answer": "Something wrong, I don't have any relevant information to answer the question."
+                }
 
             # ---- Telemetry: Retrieval ----
             self.telemetry.log_retrieval(

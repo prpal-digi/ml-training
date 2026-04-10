@@ -40,6 +40,11 @@ class PyFlinkRequestAdapter:
 
         if payload.get('raw_text_query') is not None:
             query = payload.get('raw_text_query')
+        
+        if payload.get('conversation_type') is not None:
+            conversation_type = payload.get('conversation_type')
+        else:
+            conversation_type = "public"  # default to public if not provided
 
         request_type = PyFlinkRequestAdapter._detect_request_type(
             query=query,
@@ -55,6 +60,7 @@ class PyFlinkRequestAdapter:
             query=query,
             files=files,
             persist=bool(files),  # v1 assumption: files => persist
+            conversation_type=conversation_type,
             request_type=request_type,
             raw_payload=payload
         )
