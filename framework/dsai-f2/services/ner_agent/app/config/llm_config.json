@@ -18,7 +18,7 @@
       "adapter": "app.llm.gemini_adapter.GeminiAdapter",
       "model_name": "gemini-2.5-flash",
       "extract_entities_path": "/extract_entities",
-      "api_key":"AIzaSyAvN09q0XeQpXenHQABc1FJYybkXYmp7ts"
+      "api_key":"AIzaSyBih3H94MTYmqpeOcKaApcuoWkgAA3FXA0"
     },
     "claude": {
       "adapter": "app.llm.claude_adapter.ClaudeAdapter",

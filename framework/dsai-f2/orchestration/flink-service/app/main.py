@@ -198,7 +198,6 @@ async def enrich_event_async(
             logger.info("ℹ️  No file_path in metadata.files — skipping vision service")
 
         # ============ PARALLEL gRPC CALLS ============
-        anomaly_features = metadata.get("anomaly_features", [])
         logger.info(f"anomaly_features: {anomaly_features}")
 
         # ✅ Always run topic, sentiment, NER
@@ -214,6 +213,8 @@ async def enrich_event_async(
         # ============ MERGE RESULTS ============
         enriched_metadata = metadata.copy()
         enriched_metadata["agents"] = {}
+        anomaly_result = None        # 👈 ADD THIS LINE
+
          # Add anomaly result if it exists
         if anomaly_result and not isinstance(anomaly_result, Exception):
             name, data = anomaly_result
@@ -233,12 +234,6 @@ async def enrich_event_async(
             name, data = result
             enriched_metadata["agents"][name] = data
             logger.info(f"✅ Merged {name} results")
-
-        # ✅ Add vision result
-        if vision_result and not isinstance(vision_result, Exception):
-            name, data = vision_result
-            enriched_metadata["agents"][name] = data
-            logger.info(f"✅ Merged vision results")
 
         if extracted_text:
             enriched_metadata["extracted_text"]  = extracted_text
