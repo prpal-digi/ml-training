@@ -1,6 +1,6 @@
 # RAG Framework (v1)
 
-A **production-grade Retrieval-Augmented Generation (RAG) framework** designed for **multi-tenant environments**, **secure data isolation**, **observability**, and **extensibility**.
+**(RAG) framework** designed for **multi-tenant environments**, **secure data isolation**, **observability**, and **extensibility**.
 
 This framework supports:
 
