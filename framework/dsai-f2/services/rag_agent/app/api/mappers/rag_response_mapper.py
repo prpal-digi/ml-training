@@ -19,8 +19,7 @@ class RagToAIFrameworkResponseMapper:
             },
 
             "result": {
-                "message": rag_result.get("answer"),
-                "summary": rag_result.get("answer")
+                "message": rag_result.get("answer")
             },
 
             "source_citations": [

@@ -6,3 +6,5 @@ pymupdf==1.25.5
 openai==2.15.0
 python-dotenv
 pyyaml
+google-genai
+google-generativeai

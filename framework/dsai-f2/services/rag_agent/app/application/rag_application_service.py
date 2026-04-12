@@ -37,11 +37,11 @@ class RAGApplicationService:
         Main entry point for RAG requests.
         """
 
-        # 1️⃣ Resolve collection context
+        # 1️. Resolve collection context
         collection_ctx = CollectionResolver.resolve(rag_request)
     
     
-        # 2️⃣ Ingestion (optional)
+        # 2️. Ingestion
         if rag_request.request_type in ("injection", "mixed"):
             self.ingestion_service.ingest(
                 collection_name=collection_ctx.collection_name,
@@ -53,7 +53,7 @@ class RAGApplicationService:
         retrieval_output = None
         answer = None
 
-        # 3️⃣ Retrieval + Rerank + LLM
+        # 3️. Retrieval + Rerank + LLM
         if rag_request.request_type in ("retrieval", "mixed"):
 
             # ---- Retrieval (vector + metadata filtering) ----
@@ -117,7 +117,7 @@ class RAGApplicationService:
                 )
             )
 
-        # 4️⃣ Final response
+        # 4️. Final response
         return {
             "collection": {
                 "name": collection_ctx.collection_name,

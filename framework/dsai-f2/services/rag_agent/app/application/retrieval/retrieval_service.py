@@ -9,9 +9,9 @@ from app.application.rerank.rerank_service import RerankService
 
 class RetrievalService:
 
-    def __init__(self, vector_store_type="qdrant", embedding_type="openai"):
+    def __init__(self, vector_store_type="qdrant"):
         self.vector_store = VectorStoreFactory.create(vector_store_type)
-        self.embedder = EmbeddingFactory.create(embedding_type)
+        self.embedder = EmbeddingFactory.create()
         self.rerank_service = RerankService()
 
     def retrieve(
@@ -63,12 +63,11 @@ class RetrievalService:
             top_k=5
         )
 
-        # 🔒 Safety fallback
         final_results = (
             reranked_results
             if reranked_results
             else retrieval_results
-        )# 🔒 Handle empty case FIRST
+        )
 
 
         if not final_results:
@@ -83,17 +82,14 @@ class RetrievalService:
                 "hits": []
             }
 
-        
-        
-        # ✅ Now safe
         context = build_context(final_results)
 
-        print("==== RETRIEVAL DEBUG ====")
-        print("Collection:", collection_name)
-        print("Tenant:", tenant_id)
-        print("User:", user_id)
-        print("Hits:", len(final_results))
-        print("Context Preview:", context[:300])
+        # print("==== RETRIEVAL DEBUG ====")
+        # print("Collection:", collection_name)
+        # print("Tenant:", tenant_id)
+        # print("User:", user_id)
+        # print("Hits:", len(final_results))
+        # print("Context Preview:", context[:300])
 
         return {
             "context": context,
