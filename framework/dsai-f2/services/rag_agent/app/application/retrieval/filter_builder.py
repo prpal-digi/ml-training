@@ -1,18 +1,8 @@
 from qdrant_client.models import Filter, FieldCondition, MatchValue
 
-
 class QdrantFilterBuilder:
 
-    @staticmethod
-    def build(
-        tenant_id: str,
-        user_id: str | None = None,
-        include_private: bool = True
-    ) -> Filter:
-        """
-        Builds Qdrant filter enforcing access rules.
-        """
-
+    def build_qdrant_filter(tenant_id: str, user_id: str | None, conversation_type: str):
         must_conditions = [
             FieldCondition(
                 key="tenant_id",
@@ -20,15 +10,9 @@ class QdrantFilterBuilder:
             )
         ]
 
-        should_conditions = [
-            FieldCondition(
-                key="access_level",
-                match=MatchValue(value="public")
-            )
-        ]
-
-        if include_private and user_id:
-            should_conditions.append(
+        # Add user filter ONLY for private
+        if conversation_type == "private":
+            must_conditions.append(
                 FieldCondition(
                     key="user_id",
                     match=MatchValue(value=user_id)
@@ -36,6 +20,5 @@ class QdrantFilterBuilder:
             )
 
         return Filter(
-            must=must_conditions,
-            should=should_conditions
+            must=must_conditions
         )

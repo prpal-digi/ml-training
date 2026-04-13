@@ -48,8 +48,11 @@ class SparkConfig:
 
     # Custom external packages
     packages: List[str] = field(default_factory=list)
-
-    # Additional Spark configs
+    maven_coordinates: Dict[str, str] = field(default_factory=lambda: {
+        "delta": "io.delta:delta-spark_2.12:3.2.0",
+        "kafka": "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0",
+        "aws_bundle": "org.apache.hadoop:hadoop-aws:3.3.4"
+    })
     extra_configs: Dict[str, str] = field(default_factory=dict)
 
     # Maven coordinates for dependencies

@@ -10,12 +10,7 @@ import sys
 import importlib
 import os
 import traceback
-from dotenv import load_dotenv
-from pathlib import Path
 
-# Load .env from framework root
-env_path = Path(__file__).resolve().parents[3] / ".env"
-load_dotenv(env_path)
 # ── Path bootstrap ────────────────────────────────────────────────────────────
 # When run as `python src/etl_launcher.py`, Python has no parent-package context.
 # We detect that, inject both the etl/ root (so `src.*` resolves) and

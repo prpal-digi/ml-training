@@ -1,26 +1,40 @@
-job_name: orders_silver_job
+# ==========================================================
+# Silver Job Configuration Template
+# ----------------------------------------------------------
+# This job reads data from Bronze Delta tables,
+# applies cleaning, validation and transformation,
+# and writes structured data to Silver layer.
+#
+# To create a new silver job:
+# 1. Copy this file
+# 2. Rename it (example: customer_silver_job.yaml)
+# 3. Update source.path and target.table
+# ==========================================================
 
-connections_config: config/connections/connections.yaml
+job_name: "order_silver_job"    # Unique name of the job
 
-connections:
-  - raw_data_s3
+layer: "silver"                 # Do not change (silver layer job)
 
 source:
-  type: file
-  connection: raw_data_s3
-  path: bronze/orders
-  format: parquet
+  type: "delta"                 # For silver, source is usually bronze delta
+  path: "bronze/orders"         # Relative path inside bronze storage
 
-pipeline:
-  stages:
-    - bronze_reader
-    - null_handler
-    - duplicate_removal
-    - silver_writer
+pipeline: "structured_silver_pipeline"  # Must match pipeline config
+
+# ----------------------------------------------------------
+# OPTIONAL: Override default stages
+# Key   = Stage name in pipeline
+# Value = Custom stage name (must be registered in StageRegistry)
+# ----------------------------------------------------------
+#stage_overrides:
+
+  # Replace generic PII masking with custom one
+  #pii_masking_stage: custom_pii_processor
+
+  # Replace schema validation with custom business rule
+  #schema_validation_stage: order_business_rule_stage
 
 target:
-  connection: raw_data_s3
-  path: silver/orders_clean
-  format: parquet
-  write_options:
-    mode: overwrite
+  database: "silver_db"         # Logical database name
+  table: "orders_cleaned"       # Final structured output table
+  write_mode: "overwrite"       # overwrite | append

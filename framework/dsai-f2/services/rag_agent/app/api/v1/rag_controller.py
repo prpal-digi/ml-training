@@ -15,7 +15,7 @@ rag_app_service = RAGApplicationService()
 @router.post("/rag/v1/query")
 async def rag_query(payload: PyFlinkPayload):
     """
-    Entry point for pyFlink → RAG requests.
+    Entry point for RAG requests.
     Controller responsibilities ONLY:
     - Validate request
     - Adapt payload
@@ -24,34 +24,40 @@ async def rag_query(payload: PyFlinkPayload):
     """
 
     try:
-        # 1️⃣ Convert external payload → internal domain request
+        # 1️. Convert external payload → internal domain request
         rag_request = PyFlinkRequestAdapter.adapt(
             payload.model_dump()
         )
 
-        # 2️⃣ Delegate ALL business logic to application layer
+        # 2️. Delegate ALL business logic to application layer
         result = rag_app_service.handle(rag_request)
        
-        # 3️⃣ Build response (thin mapping only)
-        response = {
-            "status": "SUCCESS",
-            "correlation_id": rag_request.correlation_id,
-            "collection": {
-                "name": result['collection']['name'],
-                "type": result['collection']['type'],
-                "ephemeral": result['collection']['emhemeral'],
-                "ttl_seconds": result['collection']['ttl_seconds']
+        # 3️. Build response (thin mapping only)
+        if result.get("collection") is not None:
+            response = {
+                "status": "SUCCESS",
+                "correlation_id": rag_request.correlation_id,
+                "collection": {
+                    "name": result['collection']['name'],
+                    "type": result['collection']['type'],
+                    "ephemeral": result['collection']['emhemeral'],
+                    "ttl_seconds": result['collection']['ttl_seconds']
+                }
             }
-        }
+        else:
+            response = {
+                "status": "FAILED",
+                "correlation_id": rag_request.correlation_id,
+            }
 
-        # 4️⃣ Attach retrieval info (if present)
+        # 4️. Attach retrieval info (if present)
         if result.get("retrieval") is not None:
             response.update({
-                "hits_count": len(result["retrieval"]["hits"]),
-                "context": result["retrieval"]["context"]
+                "hits_count": len(result["retrieval"]["hits"])
+                #"context": result["retrieval"]["context"]
             })
 
-        # 5️⃣ Attach LLM answer (if generated)
+        # 5️. Attach LLM answer (if present)
         if result.get("answer") is not None:
             response["answer"] = result["answer"]
 
@@ -66,7 +72,7 @@ async def rag_query(payload: PyFlinkPayload):
 
     except Exception as e:
         # Unknown failures → internal error
-        print("🔥 RAG INTERNAL ERROR:", e.__traceback__)
+        print(" RAG INTERNAL ERROR:",  traceback.format_exc())
         print(traceback.print_exc())
         raise HTTPException(
             status_code=500,

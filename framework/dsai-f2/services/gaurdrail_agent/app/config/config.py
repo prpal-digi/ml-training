@@ -84,3 +84,5 @@ def is_guardrail_enabled(guardrail_name: str) -> bool:
     return enabled
 
 logger.info("Configuration loaded successfully ✓")
+
+GUARDRAIL_CLIENT_PORT="0.0.0.0:50055"

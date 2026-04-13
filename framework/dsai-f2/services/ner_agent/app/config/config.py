@@ -23,3 +23,5 @@ CONFIG_PATH = os.path.join(
 )
 
 NER_MODEL_CONFIG = NERModelConfig.from_json(CONFIG_PATH)
+
+NER_CLIENT_PORT="0.0.0.0:50054"

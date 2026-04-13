@@ -12,7 +12,6 @@ import os
 from common.core.connectivity.rest_connection import RESTConnection
 from common.core.connectivity.jdbc_connection import JDBCConnection
 from common.core.connectivity.s3a_connection import S3AConnection
-from common.core.connectivity.local_connection import LocalConnection
 from common.core.interfaces.base_connector import IBaseConnector
 
 

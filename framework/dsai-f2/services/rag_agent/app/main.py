@@ -8,7 +8,8 @@ load_dotenv()
 def create_app() -> FastAPI:
     app = FastAPI(
         title="RAG Service",
-        version="1.0.0"
+        version="1.0.0",
+        author="DSAI Framework Team"
     )
     app.include_router(rag_router, prefix="/rag/v1")
     app.include_router(health_router)

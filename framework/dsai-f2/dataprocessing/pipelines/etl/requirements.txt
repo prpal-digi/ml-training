@@ -1,6 +1,5 @@
-pyspark==3.5.1
+pyspark
 pyyaml
-delta-spark==3.1.0
+delta-spark
 kafka-python
 requests
-python-dotenv
