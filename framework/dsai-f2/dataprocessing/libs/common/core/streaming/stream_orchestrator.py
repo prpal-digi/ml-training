@@ -36,7 +36,7 @@ class StreamOrchestrator:
             config: Configuration dictionary (alternative to config_path)
         """
         if config_path:
-            with open(config_path, 'r') as f:
+            with open(config_path, 'r', encoding='utf-8') as f:
                 self.config = yaml.safe_load(f)
         elif config:
             self.config = config

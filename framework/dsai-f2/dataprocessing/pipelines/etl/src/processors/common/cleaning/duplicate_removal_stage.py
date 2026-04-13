@@ -19,10 +19,29 @@ class DuplicateRemovalStage(BaseStage):
     def execute(self, df: DataFrame) -> DataFrame:
         if df is None: return None
         
+        initial_count = df.count()
         subset = self.params.get("subset")
+        
+        # Identify duplicates for logging
+        from pyspark.sql.functions import count
+        cols_to_group = subset if subset else df.columns
+        duplicate_groups = df.groupBy(cols_to_group).agg(count("*").alias("dup_count")).filter("dup_count > 1")
+        
+        num_duplicate_groups = duplicate_groups.count()
+        if num_duplicate_groups > 0:
+            self.logger.warning(f"🚫 Found {num_duplicate_groups} sets of duplicate records. Showing sample of duplicates:")
+            duplicate_groups.show(5, truncate=False)
+        else:
+            self.logger.info("🚫 No duplicates found.")
+        
         if subset:
             self.logger.info(f"🚫 Removing duplicates based on subset: {subset}")
-            return df.dropDuplicates(subset)
+            clean_df = df.dropDuplicates(subset)
+        else:
+            self.logger.info("🚫 Removing exact row duplicates across all columns.")
+            clean_df = df.dropDuplicates()
+            
+        final_count = clean_df.count()
+        self.logger.info(f"🚫 Deduplication complete. Removed: {initial_count - final_count} records. Remaining: {final_count} records.")
         
-        self.logger.info("🚫 Removing exact row duplicates across all columns.")
-        return df.dropDuplicates()
+        return clean_df
