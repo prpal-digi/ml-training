@@ -36,6 +36,7 @@ RUN python -m spacy download en_core_web_sm
 
 # Copy application code
 COPY . .
+COPY otel.py .
 
 # Create necessary directories if needed
 RUN mkdir -p /app/logs

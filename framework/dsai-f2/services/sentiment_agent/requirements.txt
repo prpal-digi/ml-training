@@ -1,12 +1,13 @@
 fastapi
 uvicorn
 pydantic
+pydantic-core
 requests
 python-dotenv
-pydantic-core
 grpcio
 grpcio-tools
 protobuf
+pydantic
 opentelemetry-api
 opentelemetry-sdk
 opentelemetry-exporter-otlp

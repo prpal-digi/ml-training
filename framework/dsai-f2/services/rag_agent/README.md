@@ -1,6 +1,6 @@
 # RAG Framework (v1)
 
-A **production-grade Retrieval-Augmented Generation (RAG) framework** designed for **multi-tenant environments**, **secure data isolation**, **observability**, and **extensibility**.
+**(RAG) framework** designed for **multi-tenant environments**, **secure data isolation**, **observability**, and **extensibility**.
 
 This framework supports:
 
@@ -405,6 +405,7 @@ http://localhost:8000/docs
         {
           "correlation_id": "retrieve-public-001",
           "raw_text_query": "Who was Mahatma Gandhi",
+          "conversation_type": "public", # public|private|temp
           "user_info": {
             "identity": {
               "user_id": "A999",
@@ -427,6 +428,7 @@ http://localhost:8000/docs
       {
         "correlation_id": "retrieve-private-001",
         "raw_text_query": "Who was Mahatma Gandhi",
+        "conversation_type": "private", # public|private|temp
         "user_info": {
           "identity": {
             "user_id": "A101",
@@ -448,6 +450,7 @@ http://localhost:8000/docs
       {
         "correlation_id": "retrieve-private-deny-001",
         "raw_text_query": "Who was Mahatma Gandhi",
+        "conversation_type": "private", # public|private|temp
         "user_info": {
           "identity": {
             "user_id": "A102",
@@ -479,6 +482,7 @@ http://localhost:8000/docs
           }
         ],
         "raw_text_query": "Who was Mahatma Gandhi",
+        "conversation_type": "private", # public|private|temp
         "user_info": {
           "identity": {
             "user_id": "A101",
@@ -500,6 +504,7 @@ http://localhost:8000/docs
       {
         "correlation_id": "retrieve-empty-001",
         "raw_text_query": "Who was Mahatma Gandhi",
+        "conversation_type": "private", # public|private|temp
         "user_info": {
           "identity": {
             "user_id": "UNKNOWN",

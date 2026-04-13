@@ -36,8 +36,12 @@ from app.proto import ner_pb2
 from app.proto import ner_pb2_grpc
 from app.streams.inference import run_ner_inference
 from app.config.config import NER_MODEL_CONFIG
+import sys
+import os
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
 from otel import setup_otel, get_tracer,get_meter
-from config.config import NER_CLIENT_PORT
+from app.config.config import NER_CLIENT_PORT
 setup_otel("ner-agent")
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
