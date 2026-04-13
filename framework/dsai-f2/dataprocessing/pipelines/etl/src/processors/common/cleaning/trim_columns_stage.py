@@ -1,3 +1,9 @@
+from pyspark.sql import DataFrame
+from pyspark.sql.functions import col, trim
+from pyspark.sql.types import StringType
+from ...base.base_stage import BaseStage
+from ....pipeline.stage_registry import StageRegistry
+
 @StageRegistry.register("trim_columns")
 class TrimColumnsStage(BaseStage):
     """
@@ -9,7 +15,7 @@ class TrimColumnsStage(BaseStage):
 
     Configuration (YAML):
         columns (list, optional): Specific columns to trim. If not provided, 
-                                  all string columns in the schema are processed.
+        all string columns in the schema are processed.
     """
     def execute(self, df: DataFrame) -> DataFrame:
         if df is None: return None

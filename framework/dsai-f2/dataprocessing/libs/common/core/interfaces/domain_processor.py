@@ -3,7 +3,7 @@ Interface for injecting domain-specific business logic.
 """
 from abc import ABC, abstractmethod
 from typing import Any, Dict
-from core.interfaces.job_context import JobContext
+from common.core.interfaces.job_context import JobContext
 
 class IDomainProcessor(ABC):
     """

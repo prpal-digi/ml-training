@@ -1,7 +1,7 @@
 from typing import Optional, List
 from pyspark.sql import DataFrame, SparkSession
-from core.interfaces.connection_factory import ConnectionFactory
-from core.interfaces.job_context import JobContext
+from common.core.interfaces.connection_factory import ConnectionFactory
+from common.core.interfaces.job_context import JobContext
 import logging
 
 logger = logging.getLogger(__name__)

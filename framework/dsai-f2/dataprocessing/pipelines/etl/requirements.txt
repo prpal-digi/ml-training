@@ -1,0 +1,5 @@
+pyspark
+pyyaml
+delta-spark
+kafka-python
+requests

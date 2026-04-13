@@ -11,13 +11,34 @@ import importlib
 import os
 import traceback
 
-from .bootstrap.config_loader import ConfigLoader
-from .utils.spark_builder import SparkBuilder
-from .bootstrap.runtime_context import RuntimeContext
-from .orchestration.execution_tracker import ExecutionTracker
-from .orchestration.metadata_store import MetadataStore
-from .pipeline.pipeline_builder import PipelineBuilder
-from .utils.logger import get_logger
+# ── Path bootstrap ────────────────────────────────────────────────────────────
+# When run as `python src/etl_launcher.py`, Python has no parent-package context.
+# We detect that, inject both the etl/ root (so `src.*` resolves) and
+# the libs/ root (so `common.*` resolves), then set __package__ = "src"
+# so that relative imports like `from .bootstrap...` work correctly.
+# This block is a no-op when run via `python -m src.etl_launcher`.
+if __package__ is None or __package__ == "":
+    # etl/ directory  (parent of src/)
+    _etl_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    # dataprocessing/ directory  (parent of pipelines/ and libs/)
+    _dataprocessing_root = os.path.dirname(os.path.dirname(_etl_root))
+    # libs/ directory  → exposes the `common` package
+    _libs_path = os.path.join(_dataprocessing_root, "libs")
+
+    for _p in (_etl_root, _libs_path):
+        if _p not in sys.path:
+            sys.path.insert(0, _p)
+
+    __package__ = "src"
+
+from .bootstrap.config_loader import ConfigLoader          # noqa: E402
+from .bootstrap.runtime_context import RuntimeContext      # noqa: E402
+from .orchestration.execution_tracker import ExecutionTracker  # noqa: E402
+from .orchestration.metadata_store import MetadataStore    # noqa: E402
+from .pipeline.pipeline_builder import PipelineBuilder     # noqa: E402
+from .utils.logger import get_logger                       # noqa: E402
+from common.core.interfaces.job_context import JobContext  # noqa: E402
+from common.engine.implementations.spark.spark_engine import SparkEngine
 
 # Initialize Logger
 logger = get_logger("ETL_Launcher")
@@ -40,7 +61,7 @@ def load_processors():
             if file.endswith(".py") and not file.startswith("__"):
                 # Convert file system path to python module path
                 rel_path = os.path.relpath(os.path.join(root, file), base_path)
-                module_name = "etl.src." + rel_path.replace(os.path.sep, ".").replace(".py", "")
+                module_name = "src." + rel_path.replace(os.path.sep, ".").replace(".py", "")
                 
                 try:
                     importlib.import_module(module_name)
@@ -67,6 +88,7 @@ def main():
     # Normalize job key (strip extension if provided by mistake)
     job_key = args.job_path.replace(".yaml", "").replace(".yml", "")
     
+    
     logger.info("="*60)
     logger.info(f"STARTING JOB: {job_key} | ENV: {args.env.upper()}")
     logger.info("="*60)
@@ -82,14 +104,30 @@ def main():
         config_loader = ConfigLoader() 
         full_config = config_loader.load_config(args.env, job_key)
 
+        job_context = JobContext(
+            job_id=full_config["run_metadata"].get("job_id", job_key),
+            batch_id="batch_001",
+            domain_id=full_config.get("domain", "default"),
+            source_id=full_config.get("source", {}).get("config_name", "unknown"),
+            runtime_config=full_config,
+        )
+
+        logger.info(f"Job Context: {job_context}")
+
         # 4. Initialize Spark Session
         # Configured based on the merged environment and job requirements
-        logger.info("Initializing Spark Session...")
-        spark = SparkBuilder.build(full_config)
+        
+        logger.info("Initializing Spark Engine...")
+
+        engine = SparkEngine()
+        engine.initialize()
 
         # 5. Create Runtime Context
         # Container for SparkSession and Configuration to pass through stages
-        runtime_context = RuntimeContext(spark, full_config)
+        runtime_context = RuntimeContext(
+        job_context=job_context,
+        engine=engine
+        )
 
         # 6. Initialize Execution Tracking & Metadata
         # Tracks start/end times and job status in the MetadataStore
@@ -114,7 +152,7 @@ def main():
 
     except Exception as e:
         logger.error("Job Failed with Error: {str(e)}")
-        logger.error(traceback.format_exc()) # Log the full stack trace for debugging
+        logger.error(traceback.format_exc())
         
         if 'execution_tracker' in locals():
             execution_tracker.end_job("FAILED", error=str(e))

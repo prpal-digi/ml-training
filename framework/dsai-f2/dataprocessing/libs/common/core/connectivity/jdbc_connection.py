@@ -1,5 +1,5 @@
 from typing import Dict, Any
-from core.connectivity.base_connection import IConnection, ConnectionStatus
+from common.core.connectivity.base_connection import IConnection, ConnectionStatus
 import logging
 
 logger = logging.getLogger(__name__)

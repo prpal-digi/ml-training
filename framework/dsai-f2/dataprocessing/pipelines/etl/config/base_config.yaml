@@ -12,10 +12,9 @@ spark:
     spark.databricks.delta.schema.autoMerge.enabled: "true"
 
 storage:
-  base_path: "/tmp/datalake"
-  bronze_path: "/tmp/datalake/bronze"
-  silver_path: "/tmp/datalake/silver"
-  # Gold removed as per requirements
+  base_path: "C:/datalake"
+  bronze_path: "C:/datalake/bronze"
+  silver_path: "C:/datalake/silver"
 
 retry:
   max_attempts: 3

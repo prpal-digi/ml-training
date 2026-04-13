@@ -13,8 +13,8 @@ import os
 import tempfile
 from datetime import datetime
 
-from core.inbound.data_receiver import DataReceiver, ReceiverConfig
-from core.inbound.models import InboundRequest, FileInboundRequest, InboundResponse, InboundStatus
+from common.core.inbound.data_receiver import DataReceiver, ReceiverConfig
+from common.core.inbound.models import InboundRequest, FileInboundRequest, InboundResponse, InboundStatus
 import logging
 
 logger = logging.getLogger(__name__)

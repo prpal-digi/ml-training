@@ -1,6 +1,8 @@
 import sys
 import os
 import logging
+import tempfile
+
 
 # Add project root AND libs/common to path so imports work
 # Supports 'from common.x' AND 'from core.x'
@@ -46,35 +48,15 @@ def validate_spark():
         logger.info(f"   - Catalog: {catalog}")
         logger.info(f"   - Packages: {packages}")
         
-        # 3. Validation Logic
-        failures = []
-        
-        # Check Delta
-        if "io.delta.sql.DeltaSparkSessionExtension" not in extensions:
-            failures.append("❌ Delta Extensions NOT active")
-        else:
-            logger.info("✅ Delta Extensions Active")
-            
-        if "org.apache.spark.sql.delta.catalog.DeltaCatalog" not in catalog:
-            failures.append("❌ Delta Catalog NOT configured")
-        else:
-            logger.info("✅ Delta Catalog Configured")
-            
-        # Check Packages
-        if "delta" not in packages:
-             failures.append("❌ Delta JARs missing from packages")
-        if "kafka" not in packages:
-             failures.append("❌ Kafka JARs missing from packages")
-        if "hadoop-aws" not in packages:
-             failures.append("❌ Hadoop-AWS JARs missing from packages")
-             
-        # 4. Functional Test: Create Delta Table
-        logger.info("🧪 running Functional Test: Create Delta Table...")
+        # ---------------------------------------------------------
+        # 3. Functional Validation: Delta Lake (MANDATORY)
+        # ---------------------------------------------------------
+        logger.info("🧪 [1/3] Functional Test: Delta Lake (Write/Read)...")
         try:
-            # Drop if exists
+            # Drop previous test table
             session.sql("DROP TABLE IF EXISTS validation_test")
             
-            # Create simple DF with explicit schema to avoid inference/serialization recursion issues
+            # Explicit Schema to avoid recursion/inference issues
             from pyspark.sql.types import StructType, StructField, IntegerType, StringType
             schema = StructType([
                 StructField("id", IntegerType(), True),
@@ -82,29 +64,85 @@ def validate_spark():
             ])
             data = [(1, "valid"), (2, "check")]
             df = session.createDataFrame(data, schema=schema)
-            df.show()
-            # Write as Delta
-            # using a temp path to avoid messing with real data
-            temp_path = "/tmp/delta_validation"
+            # df.show() # Optional debug
+            
+            # Use temp path for file-based delta test
+            temp_path = os.path.join(tempfile.gettempdir(), "delta_validation")
+            
+            # Write
             df.write.format("delta").mode("overwrite").save(temp_path)
             
-            # Read back
+            # Read
             df_read = session.read.format("delta").load(temp_path)
-            count = df_read.count()
-            
-            if count == 2:
-                logger.info("✅ Delta Lake Write/Read SUCCESS")
+            if df_read.count() == 2:
+                logger.info("✅ Delta Lake Functional Test PASSED")
             else:
-                failures.append(f"❌ Delta Read count mismatch: {count} != 2")
+                failures.append("❌ Delta Lake Read count mismatch")
                 
         except Exception as e:
-            failures.append(f"❌ Delta Functional Test FAILED: {str(e)}")
+            failures.append(f"❌ Delta Lake Functional Test FAILED: {str(e)}")
+            # If native/DLL error, fail fast as it affects everything
+            if "UnsatisfiedLinkError" in str(e) or "NativeIO" in str(e):
+                raise e 
+
+        # ---------------------------------------------------------
+        # 4. Functional Validation: Kafka (MANDATORY)
+        # ---------------------------------------------------------
+        logger.info("🧪 [2/3] Functional Test: Kafka Connector (Class Loading)...")
+        try:
+            # We don't need a real broker to check if JARs are loaded. 
+            # We just try to load the format. If class is missing, it throws immediately.
+            try:
+                (session.readStream
+                    .format("kafka")
+                    .option("kafka.bootstrap.servers", "localhost:9092")
+                    .option("subscribe", "validation_topic")
+                    .load())
+            except Exception as e:
+                msg = str(e)
+                if "ClassNotFound" in msg or "Failed to find data source: kafka" in msg:
+                    failures.append("❌ Kafka Connector JAR is NOT loaded (ClassNotFound)")
+                else:
+                    logger.info("✅ Kafka Connector Class Loaded (Connection check skipped)")
+                    
+        except Exception as e:
+             failures.append(f"❌ Kafka Validation FAILED: {str(e)}")
+
+        # ---------------------------------------------------------
+        # 5. Functional Validation: S3A Filesystem (MANDATORY)
+        # ---------------------------------------------------------
+        logger.info("🧪 [3/3] Functional Test: S3A Filesystem (Protocol Resolution)...")
+        try:
+            # Check if S3A filesystem class can be instantiated by resolving path
+            # Configure dummy credentials to avoid credential provider chain hang
+            session.conf.set("spark.hadoop.fs.s3a.access.key", "dummy")
+            session.conf.set("spark.hadoop.fs.s3a.secret.key", "dummy")
+            session.conf.set("spark.hadoop.fs.s3a.endpoint", "http://localhost:9000")
             
-        # 5. Summary
+            try:
+                session.read.format("parquet").load("s3a://validation-bucket/test")
+            except Exception as e:
+                msg = str(e)
+                if "ClassNotFound" in msg or "NoFileSystemForScheme" in msg or "did not find a file system implementation" in msg:
+                     failures.append(f"❌ S3A Filesystem Driver NOT Found: {msg}")
+                else:
+                     logger.info("✅ S3A Filesystem Driver Loaded")
+                     
+        except Exception as e:
+            failures.append(f"❌ S3A Validation FAILED: {str(e)}")
+
+        # ---------------------------------------------------------
+        # 6. Final Report
+        # ---------------------------------------------------------
         if failures:
             logger.error("🛑 Validation Failed with errors:")
             for f in failures:
                 logger.error(f"  {f}")
+            
+            # Additional Help for known Windows issues
+            if any("UnsatisfiedLinkError" in f for f in failures):
+                 raise Exception("NativeIO Error detected") # Re-trigger the catch block below
+                 
             sys.exit(1)
         else:
             logger.info("🎉 ALL CHECKS PASSED: Spark Infrastructure is Production-Ready!")
@@ -120,6 +158,11 @@ def validate_spark():
             logger.error(f"   2. Place it in: {os.path.join(os.getcwd(), 'hadoop', 'bin', 'winutils.exe')}")
             logger.error("      (Use the dummy folder I created for you)")
             logger.error("   3. Rerun this script.")
+        elif "UnsatisfiedLinkError" in error_msg and "NativeIO" in error_msg:
+             logger.error("🛑 CRITICAL: Missing Native Library (hadoop.dll)")
+             logger.error("   You have winutils.exe, but you are missing 'hadoop.dll'.")
+             logger.error("   Please download 'hadoop.dll' for Hadoop 3.3.x and place it next to winutils.exe")
+             logger.error(f"   Target: {os.path.join(os.getcwd(), 'hadoop', 'bin', 'hadoop.dll')}")
         else:
             logger.error(f"❌ specific Error during validation: {e}")
             import traceback

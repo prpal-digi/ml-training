@@ -10,8 +10,8 @@ from pyspark.sql import SparkSession
 import logging
 import yaml
 
-from core.streaming.kafka_cdc_streamer import KafkaCdcStreamer
-from core.interfaces.job_context import JobContext
+from common.core.streaming.kafka_cdc_streamer import KafkaCdcStreamer
+from common.core.interfaces.job_context import JobContext
 
 logger = logging.getLogger(__name__)
 

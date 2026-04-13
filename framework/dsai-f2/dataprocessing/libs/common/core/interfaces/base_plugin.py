@@ -3,7 +3,7 @@ Interface for all transformation stage plugins
 """
 from abc import ABC, abstractmethod
 from typing import Dict, Any
-from core.interfaces.job_context import JobContext
+from common.core.interfaces.job_context import JobContext
 
 class IBaseComponent(ABC):
     """

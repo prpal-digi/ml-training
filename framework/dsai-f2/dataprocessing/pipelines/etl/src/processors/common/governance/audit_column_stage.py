@@ -1,3 +1,7 @@
+from pyspark.sql import DataFrame
+from ...base.base_stage import BaseStage
+from ....pipeline.stage_registry import StageRegistry
+
 @StageRegistry.register("audit_columns")
 class AuditColumnStage(BaseStage):
     """
@@ -11,7 +15,7 @@ class AuditColumnStage(BaseStage):
         if df is None: return None
         
         job_id = self.params.get("job_id", "manual_run")
-        self.logger.info(f"⚖️ Adding audit columns: load_timestamp and job_id ({job_id})")
+        self.logger.info(f"Adding audit columns: load_timestamp and job_id ({job_id})")
         
         return df.withColumn("load_timestamp", current_timestamp()) \
                  .withColumn("job_id", lit(job_id))
