@@ -20,22 +20,26 @@ class SparkSessionFactory:
         """
         Get existing session or create a new one based on configuration.
         """
-        # Windows-specific Hack: Set HADOOP_HOME if missing to avoid immediate crash
-        # Note: Real winutils.exe is still needed for full functionality, but this helps init.
+        # Windows-specific Hack: Prevent Network/NativeIO crashes
         if os.name == 'nt':
-            if 'HADOOP_HOME' not in os.environ:
-                logger.warning("HADOOP_HOME not set. Setting temporary HADOOP_HOME to avoid immediate crash.")
-                # Create a dummy hadoop/bin dir
-                hadoop_dir = os.path.join(os.getcwd(), "hadoop")
-                bin_dir = os.path.join(hadoop_dir, "bin")
-                os.makedirs(bin_dir, exist_ok=True)
-                os.environ['HADOOP_HOME'] = hadoop_dir
-                # Add to PATH as well
-                os.environ['PATH'] = os.environ['PATH'] + ";" + bin_dir
-            if 'SPARK_LOCAL_IP' not in os.environ:
-                os.environ['SPARK_LOCAL_IP'] = '127.0.0.1'
-            if 'SPARK_LOCAL_HOSTNAME' not in os.environ:
-                os.environ['SPARK_LOCAL_HOSTNAME'] = 'localhost'
+            # Force localhost to avoid BlockManagerId executor NPE on Windows
+            os.environ['SPARK_LOCAL_IP'] = '127.0.0.1'
+            os.environ['SPARK_LOCAL_HOSTNAME'] = 'localhost'
+
+            # Point to the real hadoop dir containing winutils.exe
+            # So 5 directories up brings us to dataprocessing/
+            import pathlib
+            base_dir = pathlib.Path(__file__).resolve().parents[5]
+            hadoop_dir = base_dir / "hadoop"
+            
+            os.environ['HADOOP_HOME'] = str(hadoop_dir)
+            
+            # Prepend to path so Hadoop/Spark finds winutils.exe and hadoop.dll
+            bin_dir = hadoop_dir / "bin"
+            os.environ['PATH'] = str(bin_dir) + os.pathsep + os.environ.get('PATH', '')
+            
+            if not bin_dir.exists():
+                logger.warning(f"Expected Hadoop bin dir doesn't exist: {bin_dir}. Native Windows IO will fail.")
 
         if cls._session and not cls._session.sparkContext._jsc.sc().isStopped():
             logger.info("Reusing existing Spark Session")
@@ -57,43 +61,24 @@ class SparkSessionFactory:
         spark_conf = SparkConf()
         spark_conf.setAppName(config.app_name)
         spark_conf.setMaster(config.master)
+
+        spark_conf.set("spark.driver.host", "127.0.0.1")
+        spark_conf.set("spark.driver.bindAddress", "127.0.0.1")
         
         # 2. Package Management dependencies
-        packages = []
-        user_packages = config.packages or []
-        
-        # Add user-defined packages first
-        packages.extend(user_packages)
-
-        # Helper to check if package is already included
-        def has_package(keyword: str) -> bool:
-            return any(keyword in p for p in packages)
-
-        if config.enable_delta and not has_package("io.delta"):
-            packages.append(config.maven_coordinates.get("delta", "io.delta:delta-spark_2.12:3.2.0"))
-            
-        if config.enable_kafka and not has_package("spark-sql-kafka"):
-            packages.append(config.maven_coordinates.get("kafka", "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0"))
-            
-        if config.enable_s3a and not has_package("hadoop-aws"):
-            # Need hadoop-aws for S3A filesystem support
-            packages.append(config.maven_coordinates.get("aws_bundle", "org.apache.hadoop:hadoop-aws:3.3.4"))
-            
-        if not has_package("mysql"):
-            packages.append(config.maven_coordinates.get("mysql", "com.mysql:mysql-connector-j:8.0.33"))
-            
-        if packages:
-            # Deduplicate packages
-            unique_packages = list(dict.fromkeys(packages))
-            full_packages = ",".join(unique_packages)
+        full_packages = config.build_packages()
+        if full_packages:
             logger.info(f"Injecting Spark Packages: {full_packages}")
             spark_conf.set("spark.jars.packages", full_packages)
             
         # 3. Delta Lake Specific Handling
         if config.enable_delta:
             logger.info("Enabling Delta Lake Extensions")
+
             spark_conf.set("spark.sql.extensions", "io.delta.sql.DeltaSparkSessionExtension")
             spark_conf.set("spark.sql.catalog.spark_catalog", "org.apache.spark.sql.delta.catalog.DeltaCatalog")
+            spark_conf.set("spark.databricks.delta.schema.autoMerge.enabled", "true")
+            spark_conf.set("spark.sql.shuffle.partitions", "8")
             
         # 4. S3A Configuration Handling
         if config.enable_s3a and config.s3_config:
@@ -116,8 +101,12 @@ class SparkSessionFactory:
                 
             # Performance tuning for S3
             spark_conf.set("spark.hadoop.fs.s3a.fast.upload", "true")
-            spark_conf.set("spark.hadoop.fs.s3a.committer.name", "directory") # Magic committer is usually better for HDFS/S3 but directory is safer broadly
-            
+            spark_conf.set("spark.hadoop.fs.s3a.committer.name", "directory")
+            spark_conf.set("spark.hadoop.fs.s3a.committer.staging.conflict-mode", "replace")
+            # CRITICAL FOR OZONE: Disable multi-object delete, as Ozone S3 Gateway struggles with it causing Delta writes to hang
+            spark_conf.set("spark.hadoop.fs.s3a.multiobjectdelete.enable", "false")
+            spark_conf.set("spark.hadoop.fs.s3a.change.detection.mode", "none")
+            spark_conf.set("spark.hadoop.fs.s3a.change.detection.version.required", "false")
         # 5. User additional overrides
         for key, value in config.extra_configs.items():
             spark_conf.set(key, value)

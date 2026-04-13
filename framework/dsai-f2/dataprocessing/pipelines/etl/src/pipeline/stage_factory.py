@@ -14,7 +14,7 @@ class StageFactory:
     """
     
     @staticmethod
-    def create_stage(stage_type: str, stage_context: Any):
+    def create_stage(stage_type: str, stage_context: Any,inline_params=None):
         """
         Create a stage instance with configuration and context.
         
@@ -22,6 +22,7 @@ class StageFactory:
             stage_type: The alias of the stage (e.g., 'null_handler')
             stage_context: The StageContext object (Spark + Global Config)
         """
+        logger.info(f"🔍 Factory requested to create stage: '{stage_type}'")
         # 1. Look for Overrides (Power Feature)
         # Allows replacing a standard stage with a custom one via YAML
         full_config = stage_context.config
@@ -42,6 +43,10 @@ class StageFactory:
         #     columns: ["age", "salary"]
         #     value: 0
         stage_params = full_config.get("stage_params", {}).get(stage_type, {})
+
+        if inline_params:
+            logger.debug(f"Inline params detected for {stage_type}: {inline_params}")
+            stage_params.update(inline_params)
 
         # 4. Instantiate (Injection)
         # Every stage gets its local params and the global context

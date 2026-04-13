@@ -54,3 +54,16 @@ class LocalConnection(IConnection):
             return path.exists()
         except Exception:
             return False
+
+    def resolve_path(self, relative_path: str) -> str:
+        """
+        Concatenates the configured base_path with a given relative path.
+        Example: base_path='data/raw', relative_path='orders.csv' -> 'data/raw/orders.csv'
+        """
+        if not relative_path:
+            return self.base_path
+            
+        base = self.base_path.rstrip("/\\")
+        rel  = relative_path.lstrip("/\\")
+        
+        return f"{base}/{rel}"

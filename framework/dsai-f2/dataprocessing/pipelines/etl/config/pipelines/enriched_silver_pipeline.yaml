@@ -4,14 +4,12 @@
 # Purpose: Complex Transformations & Data Joins.
 # Developer Note: 
 # - Use this when you need to join multiple tables or call APIs.
-# ==========================================================
-
 pipeline_name: "enriched_silver_pipeline"
 
 stages:
-  - delta_reader_stage         # Reads primary Silver/Bronze data
-  - join_dimension_stage       # Joins with other tables (e.g., Customer Master)
-  - lookup_enrichment_stage    # Small lookups (e.g., Currency code to name)
-  - derived_column_stage       # Calculates new values (e.g., Total_Price = Qty * Rate)
-  - data_standardization_stage # Formats dates, currencies, and units consistently
-  - silver_writer_stage        # Final write to Silver (Gold-ready data)
+  - delta_reader_stage
+  - join_dimension_stage       
+  - lookup_enrichment_stage    
+  - derived_column_stage       
+  - data_standardization_stage 
+  - silver_writer_stage        

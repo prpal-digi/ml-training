@@ -3,3 +3,7 @@ pyyaml
 delta-spark
 kafka-python
 requests
+python-dotenv
+pandas
+openpyxl
+setuptools

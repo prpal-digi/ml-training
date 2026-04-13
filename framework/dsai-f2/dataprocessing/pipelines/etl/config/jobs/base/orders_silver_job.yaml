@@ -13,28 +13,21 @@
 
 job_name: "order_silver_job"    # Unique name of the job
 
-layer: "silver"                 # Do not change (silver layer job)
+connections:
+  - raw_data_s3
+  - silver_data_s3
 
 source:
-  type: "delta"                 # For silver, source is usually bronze delta
-  path: "bronze/orders"         # Relative path inside bronze storage
+  type: file
+  connection: raw_data_s3
+  path: orders
+  format: delta
 
-pipeline: "structured_silver_pipeline"  # Must match pipeline config
-
-# ----------------------------------------------------------
-# OPTIONAL: Override default stages
-# Key   = Stage name in pipeline
-# Value = Custom stage name (must be registered in StageRegistry)
-# ----------------------------------------------------------
-#stage_overrides:
-
-  # Replace generic PII masking with custom one
-  #pii_masking_stage: custom_pii_processor
-
-  # Replace schema validation with custom business rule
-  #schema_validation_stage: order_business_rule_stage
+pipeline: structured_silver_pipeline
 
 target:
-  database: "silver_db"         # Logical database name
-  table: "orders_cleaned"       # Final structured output table
-  write_mode: "overwrite"       # overwrite | append
+  connection: silver_data_s3
+  path: orders_clean
+  format: delta
+  write_options:
+    mode: overwrite

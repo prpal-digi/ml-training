@@ -39,13 +39,29 @@ connections:
   # OBJECT STORAGE (S3 / MINIO / OZONE)
   # ==========================================================
   raw_data_s3:
-    description: "Raw local data lake storage"
-    type: local
+    description: "Bronze data lake — Apache Ozone S3A"  # ← CHANGE
+    type: s3a                                            # ← CHANGE: was local
     config:
-      base_path: data/raw
+      endpoint_env:      S3_ENDPOINT                    # ← CHANGE: was base_path only
+      access_key_env:    AWS_ACCESS_KEY_ID
+      secret_key_env:    AWS_SECRET_ACCESS_KEY
+      base_path:         "s3a://bronze"                 # ← CHANGE: was data/raw
+      path_style_access: true
+      ssl_enabled:       false
+
+  silver_data_s3:                                       # ← ADD: new silver connection
+    description: "Silver data lake — Apache Ozone S3A"
+    type: s3a
+    config:
+      endpoint_env:      S3_ENDPOINT
+      access_key_env:    AWS_ACCESS_KEY_ID
+      secret_key_env:    AWS_SECRET_ACCESS_KEY
+      base_path:         "s3a://silver"
+      path_style_access: true
+      ssl_enabled:       false
 
   archive_s3:
-    description: "AWS S3 archive bucket"
+    description: "AWS S3 archive bucket"                # ← no change
     type: s3a
     config:
       endpoint: "https://s3.amazonaws.com"
@@ -139,3 +155,28 @@ connections:
     config:
       warehouse_path: "s3a://delta-warehouse/"
       catalog: "spark_catalog"
+
+  local_files:
+    description: "Local file system — root"
+    type: local
+    config:
+      base_path: "data/raw"
+
+  local_excel:
+    description: "Local Excel files"
+    type: local
+    config:
+      base_path: "data/raw/excel"      # ← points to excel folder
+
+  local_csv:
+    description: "Local CSV files"
+    type: local
+    config:
+      base_path: "data/raw/csv"        # ← points to csv folder
+
+  local_json:
+    description: "Local JSON files"
+    type: local
+    config:
+      base_path: "data/raw/json"       # ← points to json folder
+

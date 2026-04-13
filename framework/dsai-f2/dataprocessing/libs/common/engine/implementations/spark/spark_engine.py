@@ -2,6 +2,7 @@ from typing import Any, Dict, Optional
 import logging
 from pyspark.sql import DataFrame
 import pyspark.sql.functions as F
+import os
 
 from common.core.interfaces.base_engine import IDataEngine
 from common.config.engine.spark_config import SparkConfig, S3Config
@@ -27,37 +28,120 @@ class SparkEngine(IDataEngine):
     def initialize(self) -> None:
         """
         Start the Spark Session with all configured extensions (Delta, S3A, etc).
+        Resolves config_path relative to the 'common/' directory if not absolute.
+
+        Config Priority:
+            1. YAML maven_coordinates  → explicit versions from YAML
+            2. YAML enable_* flags     → toggle which packages to include
+            3. SparkConfig defaults    → fallback if YAML has no maven_coordinates
         """
         logger.info("Initializing Spark Engine...")
-        
-        # 1. Load Configuration (YAML -> Object)
+
+        # ── 1. Resolve config_path to absolute if needed ──────────────────────
+        # spark_engine.py lives at: common/engine/implementations/spark/spark_engine.py
+        # Go up 4 levels → common/engine/implementations/spark/ → .../spark/
+        #               → .../implementations/ → .../engine/ → common/
+        if self.config_path and not os.path.isabs(self.config_path):
+            engine_file_dir = os.path.dirname(os.path.abspath(__file__))
+            common_dir = os.path.abspath(os.path.join(engine_file_dir, "../../../.."))
+            self.config_path = os.path.join(common_dir, self.config_path)
+            logger.info(f"Relative path resolved to: {self.config_path}")
+
+        # If no path passed, auto-resolve to standard location
+        if not self.config_path:
+            engine_file_dir = os.path.dirname(os.path.abspath(__file__))
+            common_dir = os.path.abspath(os.path.join(engine_file_dir, "../../../.."))
+            default_config_path = os.path.join(common_dir, "config", "engine", "spark_config.yml")
+
+            if os.path.exists(default_config_path):
+                self.config_path = default_config_path
+                logger.info(f"No config_path provided — auto-resolved to: {self.config_path}")
+            else:
+                logger.warning(
+                    f"No config_path provided and default not found at: {default_config_path}\n"
+                    f"  Falling back to SparkConfig hardcoded defaults."
+                )
+
+        logger.info(f"Final config_path: {self.config_path}")
+        logger.info(f"Config file exists: {os.path.exists(self.config_path) if self.config_path else 'N/A'}")
+
+        # ── 2. Load Configuration (YAML → SparkConfig Object) ─────────────────
         if self.config_path:
+            if not os.path.exists(self.config_path):
+                raise FileNotFoundError(
+                    f"Spark config file not found: {self.config_path}\n"
+                    f"  CWD: {os.getcwd()}\n"
+                    f"  Hint: Pass an absolute path or a path relative to common/"
+                )
+
             raw_config = ConfigLoader.load_yaml(self.config_path)
-            
-            # Support both flat and nested 'spark' structure
+            logger.info(f"Loaded raw config keys: {list(raw_config.keys())}")
+
+            # Support both flat and nested 'spark:' structure
             spark_config = raw_config.get("spark", raw_config)
-            
-            # Parse raw dict into typed config
-            s3_conf = S3Config(**spark_config.get("s3", {})) if "s3" in spark_config else None
-            
+
+            # Parse S3 sub-config if present
+            # In initialize() when building SparkConfig:
+            s3_conf = (
+                S3Config(**spark_config.get("s3", {}))
+                if "s3" in spark_config
+                else S3Config.from_env()   # ← fallback to env vars
+                if spark_config.get("enable_s3a", True)
+                else None
+            )
+
+            # ── Merge maven_coordinates: YAML overrides code defaults ─────────
+            # Supports partial overrides — only specify what you want to change
+            # Example YAML:
+            #   maven_coordinates:
+            #     delta: "io.delta:delta-spark_2.12:3.1.0"   ← overrides code default
+            #     kafka: "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0"
+            merged_maven_coordinates = {
+                # Start with code-level fallbacks (always safe to run)
+                **SparkConfig().maven_coordinates,
+                # Override with YAML values (partial overrides supported)
+                **spark_config.get("maven_coordinates", {})
+            }
+
             self._config = SparkConfig(
                 app_name=spark_config.get("app_name", "dsai-spark-app"),
                 master=spark_config.get("master", "local[*]"),
                 enable_delta=spark_config.get("enable_delta", True),
                 enable_kafka=spark_config.get("enable_kafka", True),
                 enable_s3a=spark_config.get("enable_s3a", True),
-                packages=spark_config.get("packages", []),
+                enable_mysql=spark_config.get("enable_mysql", True),
                 s3_config=s3_conf,
-                # Support 'spark_conf' (legacy) or 'configs' (user preference)
+                # YAML maven_coordinates merged over code defaults
+                maven_coordinates=merged_maven_coordinates,
+                # extra_configs: support both 'configs' (new) and 'spark_conf' (legacy)
                 extra_configs=spark_config.get("configs", spark_config.get("spark_conf", {}))
             )
+
+            logger.info(
+                f"SparkConfig loaded → \n"
+                f"  app_name : {self._config.app_name}\n"
+                f"  master   : {self._config.master}\n"
+                f"  delta    : {self._config.enable_delta} ({self._config.maven_coordinates.get('delta')})\n"
+                f"  kafka    : {self._config.enable_kafka} ({self._config.maven_coordinates.get('kafka')})\n"
+                f"  s3a      : {self._config.enable_s3a}  ({self._config.maven_coordinates.get('aws_bundle')})\n"
+                f"  mysql    : {self._config.enable_mysql} ({self._config.maven_coordinates.get('mysql')})\n"
+                f"  packages : {self._config.build_packages()}\n"
+                f"  extra_configs keys: {list(self._config.extra_configs.keys())}"
+            )
+
         else:
-            # Defaults for local dev
+            # ── Full fallback: no YAML found anywhere ──────────────────────────
+            logger.warning(
+                "No config_path provided and no default found — "
+                "using SparkConfig hardcoded defaults. "
+                "Pass config_path to SparkEngine() or place spark_config.yml "
+                "at common/config/engine/spark_config.yml"
+            )
             self._config = SparkConfig()
-            
-        # 2. delegate to factory
+
+        # ── 3. Delegate session creation to factory ────────────────────────────
         self._session = SparkSessionFactory.get_session(self._config)
-        logger.info(f"Spark Version: {self._session.version}")
+        logger.info(f"Spark Engine ready — version: {self._session.version}")
         
     def stop(self) -> None:
         if self._session:
