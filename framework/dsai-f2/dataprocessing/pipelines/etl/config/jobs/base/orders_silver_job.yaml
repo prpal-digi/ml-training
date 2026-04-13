@@ -1,6 +1,17 @@
-job_name: orders_silver_job
+# ==========================================================
+# Silver Job Configuration Template
+# ----------------------------------------------------------
+# This job reads data from Bronze Delta tables,
+# applies cleaning, validation and transformation,
+# and writes structured data to Silver layer.
+#
+# To create a new silver job:
+# 1. Copy this file
+# 2. Rename it (example: customer_silver_job.yaml)
+# 3. Update source.path and target.table
+# ==========================================================
 
-connections_config: config/connections/connections.yaml
+job_name: "order_silver_job"    # Unique name of the job
 
 connections:
   - raw_data_s3
